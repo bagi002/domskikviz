@@ -2,86 +2,416 @@
 <html lang="sr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Kviz - {{ igrac.korisnicko_ime }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/igrac.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
     <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        body {
+            background: var(--bg-dark);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+
+        .igrac-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        /* Header */
+        .igrac-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .igrac-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .igrac-avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .igrac-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .poeni-box {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+
+        .poeni-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.9;
+        }
+
+        .poeni-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Status Message */
+        .status-message {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 3rem 2rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .status-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .status-text {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        /* Ko Zna Zna UI */
+        #ko-zna-zna-ui {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .pitanje-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-align: center;
+            border: 2px solid var(--primary);
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pitanje-box p {
+            font-size: 1.125rem;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .odgovori-btn {
+            width: 100%;
+            padding: 2rem;
+            font-size: 2rem;
+            font-weight: 700;
+            border-radius: var(--radius-xl);
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 8px 30px rgba(16, 185, 129, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .odgovori-btn:hover:not(:disabled) {
+            transform: scale(1.02);
+            box-shadow: 0 12px 40px rgba(16, 185, 129, 0.5);
+        }
+
+        .odgovori-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .odgovori-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .odgovor-status {
+            text-align: center;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+        }
+
+        .odgovor-status.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+        }
+
+        .odgovor-status.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .odgovor-status.waiting {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent);
+        }
+
+        /* Asocijacije UI */
+        #asocijacije-ui {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .asocijacije-title {
+            text-align: center;
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Glasanje Grid */
+        .polja-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .polje-btn {
+            aspect-ratio: 1;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .polje-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: var(--bg-card-hover);
+        }
+
+        .polje-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .polje-btn.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .polje-btn.opened {
+            background: var(--bg-card-hover);
+            border-color: var(--secondary);
+            color: var(--secondary);
+        }
+
+        /* Pogadjanje UI */
+        .kolone-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .kolona-btn {
+            padding: 1.25rem 0.5rem;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .kolona-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .kolona-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .kolona-btn.selected {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .kolona-btn.solved {
+            background: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        .konacno-btn {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, var(--accent) 0%, #d97706 100%);
+            border-color: var(--accent);
+            padding: 1rem;
+            font-size: 1.25rem;
+        }
+
+        .konacno-btn:hover:not(:disabled) {
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Odgovor forma */
+        .odgovor-forma {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .odgovor-forma input {
+            font-size: 1.125rem;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .odgovor-forma .btn {
+            padding: 1rem;
+            font-size: 1.125rem;
+        }
+
+        /* Glas status */
+        .glas-status {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+        }
+
+        .glas-status.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+        }
+
+        /* Hide class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
 </head>
-<body class="mobile-view">
-    <div class="container mobile-container">
-        <div class="igrac-header">
-            <h2>{{ igrac.korisnicko_ime }}</h2>
-            <div class="poeni-display">Poeni: <span id="poeni">{{ igrac.poeni }}</span></div>
-        </div>
-        
-        <div id="status-poruka" class="status-message">
-            Čekaj da voditelj pokrene igru...
-        </div>
-        
-        <!-- Ko Zna Zna interfejs -->
-        <div id="ko-zna-zna-ui" style="display: none;">
-            <div id="pitanje-prikaz"></div>
-            <button id="odgovori-btn" class="btn btn-primary btn-lg" style="display: none;" 
-                    onclick="odgovori()">ODGOVORI!</button>
-            <div id="odgovor-status"></div>
-        </div>
-        
-        <!-- Asocijacije interfejs -->
-        <div id="asocijacije-ui" style="display: none;">
-            <!-- Glasanje za polje -->
-            <div id="glasanje-ui" style="display: none;">
-                <h3>Izaberi polje za otvaranje:</h3>
-                <div class="polja-grid">
-                    <div class="polja-kolona">
-                        <button onclick="glasajZaPolje('A1')" class="polje-btn">A1</button>
-                        <button onclick="glasajZaPolje('A2')" class="polje-btn">A2</button>
-                        <button onclick="glasajZaPolje('A3')" class="polje-btn">A3</button>
-                        <button onclick="glasajZaPolje('A4')" class="polje-btn">A4</button>
-                    </div>
-                    <div class="polja-kolona">
-                        <button onclick="glasajZaPolje('B1')" class="polje-btn">B1</button>
-                        <button onclick="glasajZaPolje('B2')" class="polje-btn">B2</button>
-                        <button onclick="glasajZaPolje('B3')" class="polje-btn">B3</button>
-                        <button onclick="glasajZaPolje('B4')" class="polje-btn">B4</button>
-                    </div>
-                    <div class="polja-kolona">
-                        <button onclick="glasajZaPolje('C1')" class="polje-btn">C1</button>
-                        <button onclick="glasajZaPolje('C2')" class="polje-btn">C2</button>
-                        <button onclick="glasajZaPolje('C3')" class="polje-btn">C3</button>
-                        <button onclick="glasajZaPolje('C4')" class="polje-btn">C4</button>
-                    </div>
-                    <div class="polja-kolona">
-                        <button onclick="glasajZaPolje('D1')" class="polje-btn">D1</button>
-                        <button onclick="glasajZaPolje('D2')" class="polje-btn">D2</button>
-                        <button onclick="glasajZaPolje('D3')" class="polje-btn">D3</button>
-                        <button onclick="glasajZaPolje('D4')" class="polje-btn">D4</button>
-                    </div>
-                </div>
-                <div id="glas-status"></div>
+<body>
+    <div class="igrac-container">
+        <header class="igrac-header">
+            <div class="igrac-info">
+                <div class="igrac-avatar">👤</div>
+                <span class="igrac-name">{{ igrac.korisnicko_ime }}</span>
             </div>
-            
-            <!-- Pogađanje -->
-            <div id="pogodjanje-ui" style="display: none;">
-                <h3>Pogodi kolonu ili konačno:</h3>
-                <div class="kolone-btns">
-                    <button onclick="izaberiKolonu('A')" class="kolona-btn">A</button>
-                    <button onclick="izaberiKolonu('B')" class="kolona-btn">B</button>
-                    <button onclick="izaberiKolonu('C')" class="kolona-btn">C</button>
-                    <button onclick="izaberiKolonu('D')" class="kolona-btn">D</button>
-                    <button onclick="izaberiKolonu('KONACNO')" class="kolona-btn konacno-btn">KONAČNO</button>
+            <div class="poeni-box">
+                <div class="poeni-label">Poeni</div>
+                <div class="poeni-value" id="poeni">{{ igrac.poeni }}</div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- Status poruka -->
+            <div id="status-poruka" class="status-message">
+                <div class="status-icon">⏳</div>
+                <p class="status-text">Čekaj da voditelj pokrene igru...</p>
+            </div>
+
+            <!-- Ko Zna Zna UI -->
+            <div id="ko-zna-zna-ui" class="hidden">
+                <div id="pitanje-prikaz" class="pitanje-box">
+                    <p>Čekaj pitanje...</p>
                 </div>
-                
-                <div id="odgovor-forma" style="display: none;">
-                    <input type="text" id="odgovor-input" placeholder="Unesi odgovor">
-                    <button onclick="posaljiOdgovor()" class="btn btn-success">Pošalji</button>
+                <button id="odgovori-btn" class="odgovori-btn hidden" onclick="odgovori()">
+                    🖐️ ODGOVORI!
+                </button>
+                <div id="odgovor-status" class="odgovor-status hidden"></div>
+            </div>
+
+            <!-- Asocijacije UI -->
+            <div id="asocijacije-ui" class="hidden">
+                <!-- Glasanje za polje -->
+                <div id="glasanje-ui" class="hidden">
+                    <h3 class="asocijacije-title">Izaberi polje za otvaranje:</h3>
+                    <div class="polja-grid">
+                        <button onclick="glasajZaPolje('A1')" class="polje-btn" data-polje="A1">A1</button>
+                        <button onclick="glasajZaPolje('B1')" class="polje-btn" data-polje="B1">B1</button>
+                        <button onclick="glasajZaPolje('C1')" class="polje-btn" data-polje="C1">C1</button>
+                        <button onclick="glasajZaPolje('D1')" class="polje-btn" data-polje="D1">D1</button>
+                        <button onclick="glasajZaPolje('A2')" class="polje-btn" data-polje="A2">A2</button>
+                        <button onclick="glasajZaPolje('B2')" class="polje-btn" data-polje="B2">B2</button>
+                        <button onclick="glasajZaPolje('C2')" class="polje-btn" data-polje="C2">C2</button>
+                        <button onclick="glasajZaPolje('D2')" class="polje-btn" data-polje="D2">D2</button>
+                        <button onclick="glasajZaPolje('A3')" class="polje-btn" data-polje="A3">A3</button>
+                        <button onclick="glasajZaPolje('B3')" class="polje-btn" data-polje="B3">B3</button>
+                        <button onclick="glasajZaPolje('C3')" class="polje-btn" data-polje="C3">C3</button>
+                        <button onclick="glasajZaPolje('D3')" class="polje-btn" data-polje="D3">D3</button>
+                        <button onclick="glasajZaPolje('A4')" class="polje-btn" data-polje="A4">A4</button>
+                        <button onclick="glasajZaPolje('B4')" class="polje-btn" data-polje="B4">B4</button>
+                        <button onclick="glasajZaPolje('C4')" class="polje-btn" data-polje="C4">C4</button>
+                        <button onclick="glasajZaPolje('D4')" class="polje-btn" data-polje="D4">D4</button>
+                    </div>
+                    <div id="glas-status" class="glas-status hidden"></div>
                 </div>
-                
-                <div id="pogadjanje-status"></div>
+
+                <!-- Pogađanje -->
+                <div id="pogodjanje-ui" class="hidden">
+                    <h3 class="asocijacije-title">Pogodi kolonu ili konačno rešenje:</h3>
+                    <div class="kolone-grid">
+                        <button onclick="izaberiKolonu('A')" class="kolona-btn" data-kolona="A">A</button>
+                        <button onclick="izaberiKolonu('B')" class="kolona-btn" data-kolona="B">B</button>
+                        <button onclick="izaberiKolonu('C')" class="kolona-btn" data-kolona="C">C</button>
+                        <button onclick="izaberiKolonu('D')" class="kolona-btn" data-kolona="D">D</button>
+                        <button onclick="izaberiKolonu('KONACNO')" class="kolona-btn konacno-btn" data-kolona="KONACNO">⭐ KONAČNO</button>
+                    </div>
+
+                    <div id="odgovor-forma" class="odgovor-forma hidden">
+                        <input type="text" id="odgovor-input" placeholder="Unesi odgovor..." autocomplete="off">
+                        <button onclick="posaljiOdgovor()" class="btn btn-success btn-lg">
+                            ✓ Pošalji odgovor
+                        </button>
+                    </div>
+
+                    <div id="pogadjanje-status" class="odgovor-status hidden"></div>
+                </div>
             </div>
         </div>
     </div>
-    
+
     <script>
         const igracId = {{ igrac.id }};
         const kvizId = {{ igrac.kviz_id }};

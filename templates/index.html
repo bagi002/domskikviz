@@ -3,30 +3,217 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Domaći Kviz</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <title>Domski Kviz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        .landing-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .landing-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeIn 0.6s ease;
+        }
+
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 30px rgba(99, 102, 241, 0.5));
+        }
+
+        .landing-header h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(135deg, var(--primary-light) 0%, var(--secondary) 50%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .landing-header p {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .role-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .role-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            text-align: center;
+            border: 2px solid var(--border-color);
+            transition: var(--transition);
+            cursor: pointer;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            animation: slideUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .role-card:nth-child(1) { animation-delay: 0.1s; }
+        .role-card:nth-child(2) { animation-delay: 0.2s; }
+        .role-card:nth-child(3) { animation-delay: 0.3s; }
+
+        .role-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .role-card.kreator:hover {
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .role-card.monitor:hover {
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(245, 158, 11, 0.3);
+        }
+
+        .role-card.igrac:hover {
+            border-color: var(--secondary);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.3);
+        }
+
+        .role-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .kreator .role-icon {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(99, 102, 241, 0.1) 100%);
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .monitor .role-icon {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.1) 100%);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .igrac .role-icon {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.1) 100%);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .role-card h2 {
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .role-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin: 0;
+        }
+
+        .role-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .kreator .role-badge {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-light);
+        }
+
+        .monitor .role-badge {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent);
+        }
+
+        .igrac .role-badge {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+        }
+
+        .footer-text {
+            margin-top: 3rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            animation: fadeIn 0.6s ease 0.5s forwards;
+            opacity: 0;
+        }
+
+        @media (max-width: 768px) {
+            .landing-header h1 {
+                font-size: 2.5rem;
+            }
+
+            .logo {
+                font-size: 3rem;
+            }
+
+            .role-cards {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+            }
+
+            .role-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Domaći Kviz</h1>
-        <p>Izaberite kako želite da pristupite aplikaciji:</p>
-        
-        <div class="role-buttons">
-            <a href="{{ url_for('kreator_login') }}" class="btn btn-primary">
-                <span class="icon">🎯</span>
-                <span>Kreator/Voditelj Kviza</span>
+    <div class="landing-container">
+        <header class="landing-header">
+            <div class="logo">🎯</div>
+            <h1>DOMSKI KVIZ</h1>
+            <p>Zabavna kviz igra za sve prilike</p>
+        </header>
+
+        <div class="role-cards">
+            <a href="{{ url_for('kreator_login') }}" class="role-card kreator">
+                <div class="role-icon">🎮</div>
+                <h2>Kreator & Voditelj</h2>
+                <p>Kreiraj kvizove, dodaj pitanja i vodi igru uživo</p>
+                <span class="role-badge">Desktop</span>
             </a>
-            
-            <a href="{{ url_for('monitor') }}" class="btn btn-secondary">
-                <span class="icon">📺</span>
-                <span>Monitor - Prikaz na Ekranu</span>
+
+            <a href="{{ url_for('monitor') }}" class="role-card monitor">
+                <div class="role-icon">📺</div>
+                <h2>Monitor</h2>
+                <p>Prikaz pitanja i rezultata na velikom ekranu</p>
+                <span class="role-badge">TV / Projektor</span>
             </a>
-            
-            <a href="{{ url_for('igrac_login') }}" class="btn btn-success">
-                <span class="icon">🎮</span>
-                <span>Igrač</span>
+
+            <a href="{{ url_for('igrac_login') }}" class="role-card igrac">
+                <div class="role-icon">🏆</div>
+                <h2>Igrač</h2>
+                <p>Pridruži se kvizu i takmič se sa drugima</p>
+                <span class="role-badge">Mobile</span>
             </a>
         </div>
+
+        <p class="footer-text">
+            Skeniraj QR kod ili otvori na mobilnom za najbolje iskustvo igrača
+        </p>
     </div>
 </body>
 </html>

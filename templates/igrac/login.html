@@ -2,30 +2,118 @@
 <html lang="sr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prijava Igrača</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/igrac.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Prijava Igrača - Domski Kviz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 400px;
+            border: 2px solid var(--border-color);
+            text-align: center;
+            animation: slideUp 0.4s ease;
+        }
+
+        .login-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(16, 185, 129, 0.1) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
+        }
+
+        .login-card h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .back-link:hover {
+            color: var(--text-primary);
+        }
+    </style>
 </head>
-<body class="mobile-view">
-    <div class="container mobile-container">
-        <h1>Prijava Igrača</h1>
-        
-        {% if error %}
-        <div class="alert alert-error">{{ error }}</div>
-        {% endif %}
-        
-        <form method="POST" class="login-form">
-            <div class="form-group">
-                <label for="korisnicko_ime">Tvoje Ime:</label>
-                <input type="text" id="korisnicko_ime" name="korisnicko_ime" required 
-                       placeholder="Unesi svoje ime">
-            </div>
-            
-            <button type="submit" class="btn btn-success btn-lg">Pridruži se Kvizu</button>
-        </form>
-        
-        <a href="{{ url_for('index') }}" class="btn btn-link">Nazad</a>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-icon">🏆</div>
+            <h1>Pridruži se kvizu</h1>
+            <p class="subtitle">Unesi svoje ime i počni da se takmičiš!</p>
+
+            {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" class="login-form">
+                <div class="form-group">
+                    <label for="korisnicko_ime">Tvoje ime</label>
+                    <input type="text" id="korisnicko_ime" name="korisnicko_ime" required 
+                           placeholder="Npr. Marko" autocomplete="off">
+                </div>
+                
+                <button type="submit" class="btn btn-success btn-lg">
+                    🎮 Uđi u igru
+                </button>
+            </form>
+
+            <a href="{{ url_for('index') }}" class="back-link">← Nazad na početnu</a>
+        </div>
     </div>
 </body>
 </html>

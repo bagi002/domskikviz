@@ -3,33 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prijava Kreatora</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/kreator.css') }}">
+    <title>Prijava Kreatora - Domski Kviz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <style>
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-xl);
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 420px;
+            border: 2px solid var(--border-color);
+            text-align: center;
+            animation: slideUp 0.4s ease;
+        }
+
+        .login-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2) 0%, rgba(99, 102, 241, 0.1) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin: 0 auto 1.5rem;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .login-card h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card .subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .form-group {
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-bottom: 1rem;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .info-box {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-top: 1.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            text-align: left;
+        }
+
+        .info-box strong {
+            color: var(--primary-light);
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 1.5rem;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .back-link:hover {
+            color: var(--text-primary);
+        }
+    </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Prijava Kreatora</h1>
-        
-        {% if error %}
-        <div class="alert alert-error">{{ error }}</div>
-        {% endif %}
-        
-        <form method="POST" class="login-form">
-            <div class="form-group">
-                <label for="lozinka">Lozinka:</label>
-                <input type="password" id="lozinka" name="lozinka" required 
-                       placeholder="Unesite lozinku (nova lozinka = novi kreator)">
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-icon">🎮</div>
+            <h1>Kreator & Voditelj</h1>
+            <p class="subtitle">Upravljaj kvizovima i vodi igru</p>
+
+            {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST" class="login-form">
+                <div class="form-group">
+                    <label for="lozinka">Lozinka</label>
+                    <input type="password" id="lozinka" name="lozinka" required 
+                           placeholder="Unesi svoju lozinku">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg">
+                    🔐 Prijavi se
+                </button>
+            </form>
+
+            <div class="info-box">
+                💡 <strong>Napomena:</strong> Nova lozinka automatski kreira novog kreatora. 
+                Zapamti svoju lozinku za pristup kvizovima.
             </div>
-            
-            <button type="submit" class="btn btn-primary">Prijavi se</button>
-        </form>
-        
-        <p class="info-text">
-            💡 Napomena: Ako unesete lozinku prvi put, automatski ćete biti kreirani kao novi kreator.
-        </p>
-        
-        <a href="{{ url_for('index') }}" class="btn btn-secondary">Nazad</a>
+
+            <a href="{{ url_for('index') }}" class="back-link">← Nazad na početnu</a>
+        </div>
     </div>
 </body>
 </html>
