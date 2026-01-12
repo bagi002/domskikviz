@@ -1,0 +1,804 @@
+/* ==========================================
+   DOMSKI KVIZ - MONITOR CSS
+   ========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.monitor-view {
+    background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+}
+
+.monitor-container {
+    width: 100vw;
+    height: 100vh;
+    color: white;
+    position: relative;
+}
+
+/* ==========================================
+   POZADINSKI LOGO - uvek vidljiv
+   ========================================== */
+
+.background-logo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background: 
+        radial-gradient(ellipse at top, rgba(102, 126, 234, 0.3) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom, rgba(118, 75, 162, 0.3) 0%, transparent 50%),
+        linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+}
+
+.background-logo .logo-container.background-fade {
+    opacity: 0.15;
+    transform: scale(0.8);
+}
+
+.background-logo .particles {
+    opacity: 0.3;
+}
+
+/* ==========================================
+   POČETNI EKRAN - DOMSKI KVIZ LOGO
+   ========================================== */
+
+.pocetni-ekran {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    z-index: 5;
+    background: transparent;
+}
+
+.logo-container {
+    text-align: center;
+    z-index: 10;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+
+.logo-icon {
+    font-size: 150px;
+    margin-bottom: 20px;
+    animation: pulse 2s ease-in-out infinite;
+    filter: drop-shadow(0 0 30px rgba(102, 126, 234, 0.8));
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+.logo-text {
+    font-family: 'Russo One', 'Poppins', sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.logo-domski {
+    font-size: 120px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 3s ease infinite;
+    text-shadow: none;
+    filter: drop-shadow(0 0 40px rgba(102, 126, 234, 0.5));
+    letter-spacing: 15px;
+}
+
+.logo-kviz {
+    font-size: 180px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 50%, #FFD700 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 3s ease infinite reverse;
+    letter-spacing: 20px;
+    filter: drop-shadow(0 0 60px rgba(245, 87, 108, 0.6));
+}
+
+@keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+}
+
+.logo-tagline {
+    font-size: 36px;
+    color: rgba(255, 255, 255, 0.7);
+    margin-top: 30px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    animation: fadeInUp 1s ease-out 0.5s both;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Particles */
+.particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: rgba(102, 126, 234, 0.6);
+    border-radius: 50%;
+    animation: particleFloat 15s infinite;
+}
+
+.particle:nth-child(1) { left: 10%; animation-delay: 0s; animation-duration: 12s; }
+.particle:nth-child(2) { left: 30%; animation-delay: 2s; animation-duration: 14s; background: rgba(118, 75, 162, 0.6); }
+.particle:nth-child(3) { left: 50%; animation-delay: 4s; animation-duration: 16s; background: rgba(240, 147, 251, 0.6); }
+.particle:nth-child(4) { left: 70%; animation-delay: 6s; animation-duration: 13s; background: rgba(245, 87, 108, 0.6); }
+.particle:nth-child(5) { left: 90%; animation-delay: 8s; animation-duration: 15s; }
+
+@keyframes particleFloat {
+    0% {
+        transform: translateY(100vh) scale(0);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    90% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100vh) scale(1.5);
+        opacity: 0;
+    }
+}
+
+/* ==========================================
+   KVIZ ČEKANJE - KVIZ IZABRAN ALI IGRA NIJE
+   ========================================== */
+
+.kviz-cekanje {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 5;
+    background: rgba(15, 12, 41, 0.85);
+}
+
+.kviz-header {
+    padding: 25px 40px;
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+}
+
+.mini-logo {
+    font-family: 'Russo One', 'Poppins', sans-serif;
+    font-size: 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 3px;
+}
+
+.kviz-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+}
+
+.kviz-naziv-veliki {
+    font-family: 'Russo One', 'Poppins', sans-serif;
+    font-size: 100px;
+    font-weight: 900;
+    text-align: center;
+    background: linear-gradient(135deg, #fff 0%, #667eea 50%, #764ba2 100%);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease infinite;
+    margin-bottom: 60px;
+    text-transform: uppercase;
+    letter-spacing: 8px;
+    filter: drop-shadow(0 0 30px rgba(102, 126, 234, 0.4));
+}
+
+.cekanje-poruka {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    font-size: 32px;
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.1);
+    padding: 30px 50px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ==========================================
+   GLAVNI PRIKAZ IGRE
+   ========================================== */
+
+#glavni-prikaz {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 5;
+    background: rgba(15, 12, 41, 0.85);
+}
+
+.game-header {
+    padding: 20px 40px;
+    background: rgba(0, 0, 0, 0.4);
+    border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.kviz-naziv-header {
+    font-size: 24px;
+    color: rgba(255, 255, 255, 0.7);
+    letter-spacing: 2px;
+}
+
+.game-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    width: 100%;
+}
+
+/* ==========================================
+   NAZIV IGRE - VELIKI PRIKAZ
+   ========================================== */
+
+.naziv-igre {
+    font-family: 'Russo One', 'Poppins', sans-serif;
+    font-size: 90px;
+    font-weight: 900;
+    text-align: center;
+    padding: 80px 60px;
+    width: 100%;
+    max-width: 1200px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+    border-radius: 40px;
+    margin: auto;
+    max-width: 90%;
+    box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.4),
+        0 0 100px rgba(102, 126, 234, 0.2),
+        inset 0 0 50px rgba(255, 255, 255, 0.05);
+    text-shadow: 
+        0 0 40px rgba(102, 126, 234, 0.8),
+        0 0 80px rgba(118, 75, 162, 0.5);
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    border: 2px solid rgba(102, 126, 234, 0.4);
+    animation: nazivIgreEntrance 0.8s ease-out;
+    position: relative;
+    overflow: hidden;
+}
+
+.naziv-igre::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent 40%,
+        rgba(255, 255, 255, 0.1) 50%,
+        transparent 60%
+    );
+    animation: shimmer 3s infinite;
+}
+
+@keyframes nazivIgreEntrance {
+    from {
+        transform: scale(0.5) rotateX(20deg);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1) rotateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes shimmer {
+    0% { transform: translateX(-100%) rotate(45deg); }
+    100% { transform: translateX(100%) rotate(45deg); }
+}
+
+/* ==========================================
+   KO ZNA ZNA - PITANJE I ODGOVORI
+   ========================================== */
+
+#ko-zna-zna-prikaz {
+    width: 100%;
+    max-width: 1400px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    margin: 0 auto;
+}
+
+.pitanje {
+    width: 100%;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.4) 0%, rgba(118, 75, 162, 0.4) 100%);
+    padding: 50px 60px;
+    border-radius: 30px;
+    font-size: 48px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 40px;
+    box-shadow: 
+        0 15px 50px rgba(0, 0, 0, 0.4),
+        inset 0 0 30px rgba(255, 255, 255, 0.05);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+}
+
+.pitanje::after {
+    content: '❓';
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 60px;
+    opacity: 0.3;
+}
+
+.pitanje-animacija {
+    animation: pitanjeSlideIn 0.6s ease-out;
+}
+
+@keyframes pitanjeSlideIn {
+    from {
+        transform: translateY(-80px) scale(0.9);
+        opacity: 0;
+    }
+    60% {
+        transform: translateY(10px) scale(1.02);
+    }
+    to {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+.odgovori-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+}
+
+.odgovor-box {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 240, 250, 0.95) 100%);
+    color: #1a1a2e;
+    padding: 35px 40px;
+    border-radius: 20px;
+    font-size: 30px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 
+        0 10px 30px rgba(0, 0, 0, 0.3),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.odgovor-box::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.odgovor-animacija {
+    animation: odgovorPopIn 0.4s ease-out;
+}
+
+@keyframes odgovorPopIn {
+    from {
+        transform: scale(0) rotateY(90deg);
+        opacity: 0;
+    }
+    60% {
+        transform: scale(1.05) rotateY(-5deg);
+    }
+    to {
+        transform: scale(1) rotateY(0);
+        opacity: 1;
+    }
+}
+
+.odgovor-box.tacan {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%) !important;
+    color: white !important;
+    transform: scale(1.08);
+    box-shadow: 
+        0 15px 40px rgba(76, 175, 80, 0.5),
+        0 0 50px rgba(76, 175, 80, 0.3);
+}
+
+/* ==========================================
+   ASOCIJACIJE - SLAGALICA STIL
+   ========================================== */
+
+#asocijacije-prikaz {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.asocijacije-slagalica {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    gap: 15px;
+    max-height: calc(100vh - 100px);
+}
+
+.asocijacije-gornji-red,
+.asocijacije-donji-red {
+    display: flex;
+    justify-content: space-between;
+    gap: 60px;
+    padding: 0 40px;
+}
+
+.kolona {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    max-width: 380px;
+}
+
+.kolona-a {
+    align-items: flex-start;
+}
+
+.kolona-b {
+    align-items: flex-end;
+    margin-left: auto;
+}
+
+.kolona-c {
+    align-items: flex-start;
+}
+
+.kolona-d {
+    align-items: flex-end;
+    margin-left: auto;
+}
+
+.polje {
+    background: rgba(30, 30, 60, 0.9);
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 16px;
+    text-align: center;
+    min-height: 48px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(102, 126, 234, 0.5);
+    transition: all 0.4s ease;
+    word-wrap: break-word;
+    font-weight: 500;
+}
+
+.polje.otvoreno {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-color: #764ba2;
+    animation: poljeReveal 0.6s ease-out;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.5);
+    font-weight: 600;
+}
+
+.kolona-resenje {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    text-align: center;
+    width: 100%;
+    box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.kolona-resenje.pogodjena {
+    background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+    box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+    animation: resenjeSuccess 0.5s ease-out;
+}
+
+@keyframes resenjeSuccess {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+}
+
+/* Konačno rešenje u sredini */
+.konacno-resenje-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px 0;
+}
+
+.konacno-resenje {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #1a1a2e;
+    padding: 25px 60px;
+    border-radius: 15px;
+    font-size: 36px;
+    font-weight: 900;
+    text-align: center;
+    box-shadow: 
+        0 10px 30px rgba(255, 215, 0, 0.4),
+        0 0 40px rgba(255, 165, 0, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    min-width: 300px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+.konacno-resenje.pogodjena {
+    animation: konacnoSuccess 0.8s ease-out;
+    background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+    color: white;
+}
+
+@keyframes konacnoSuccess {
+    0% { transform: scale(1) rotate(0deg); }
+    25% { transform: scale(1.1) rotate(-2deg); }
+    50% { transform: scale(1.15) rotate(2deg); }
+    75% { transform: scale(1.1) rotate(-1deg); }
+    100% { transform: scale(1) rotate(0deg); }
+}
+
+@keyframes poljeReveal {
+    from {
+        transform: rotateY(90deg) scale(0.8);
+        opacity: 0;
+    }
+    to {
+        transform: rotateY(0) scale(1);
+        opacity: 1;
+    }
+}
+
+/* ==========================================
+   BODOVNA TABELA
+   ========================================== */
+
+#bodovna-tabela-prikaz {
+    width: 100%;
+    max-width: 900px;
+    margin: 0 auto;
+    animation: tabelaFadeIn 0.8s ease-out;
+}
+
+@keyframes tabelaFadeIn {
+    from {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.tabela-naslov {
+    font-family: 'Russo One', 'Poppins', sans-serif;
+    text-align: center;
+    font-size: 60px;
+    margin-bottom: 40px;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+    padding: 30px;
+    border-radius: 20px;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    letter-spacing: 5px;
+}
+
+#bodovna-tabela {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 10px;
+    font-size: 28px;
+}
+
+#bodovna-tabela thead tr {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.4) 0%, rgba(118, 75, 162, 0.4) 100%);
+}
+
+#bodovna-tabela th {
+    padding: 20px 25px;
+    text-align: left;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+#bodovna-tabela th:first-child {
+    border-radius: 15px 0 0 15px;
+}
+
+#bodovna-tabela th:last-child {
+    border-radius: 0 15px 15px 0;
+}
+
+#bodovna-tabela tbody tr {
+    background: rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+#bodovna-tabela tbody tr:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: scale(1.02);
+}
+
+/* Zlato */
+#bodovna-tabela tbody tr:nth-child(1) {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #1a1a2e;
+    font-weight: bold;
+    box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+}
+
+/* Srebro */
+#bodovna-tabela tbody tr:nth-child(2) {
+    background: linear-gradient(135deg, #E8E8E8 0%, #B8B8B8 100%);
+    color: #1a1a2e;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(200, 200, 200, 0.3);
+}
+
+/* Bronza */
+#bodovna-tabela tbody tr:nth-child(3) {
+    background: linear-gradient(135deg, #CD7F32 0%, #A0522D 100%);
+    color: #fff;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(205, 127, 50, 0.3);
+}
+
+#bodovna-tabela td {
+    padding: 18px 25px;
+}
+
+#bodovna-tabela td:first-child {
+    border-radius: 10px 0 0 10px;
+    font-weight: bold;
+}
+
+#bodovna-tabela td:last-child {
+    border-radius: 0 10px 10px 0;
+    font-weight: bold;
+    font-size: 32px;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 1400px) {
+    .logo-domski { font-size: 80px; }
+    .logo-kviz { font-size: 120px; }
+    .logo-icon { font-size: 100px; }
+    .kviz-naziv-veliki { font-size: 70px; }
+    .naziv-igre { font-size: 60px; padding: 50px 40px; }
+    .pitanje { font-size: 36px; padding: 40px; }
+    .odgovor-box { font-size: 24px; padding: 25px 30px; }
+}
+
+@media (max-width: 1000px) {
+    .logo-domski { font-size: 60px; letter-spacing: 8px; }
+    .logo-kviz { font-size: 90px; letter-spacing: 10px; }
+    .logo-icon { font-size: 80px; }
+    .logo-tagline { font-size: 24px; }
+    .kviz-naziv-veliki { font-size: 50px; }
+    .cekanje-poruka { font-size: 24px; padding: 20px 30px; }
+    .naziv-igre { font-size: 45px; padding: 40px 30px; }
+    .pitanje { font-size: 28px; padding: 30px; }
+    .odgovor-box { font-size: 20px; padding: 20px; }
+    .tabela-naslov { font-size: 40px; }
+    #bodovna-tabela { font-size: 22px; }
+    
+    /* Asocijacije responsive */
+    .polje { font-size: 14px; min-height: 42px; padding: 10px 12px; }
+    .kolona-resenje { font-size: 16px; padding: 12px 15px; }
+    .konacno-resenje { font-size: 28px; padding: 20px 40px; min-width: 250px; }
+    .asocijacije-gornji-red, .asocijacije-donji-red { gap: 30px; padding: 0 20px; }
+    .kolona { gap: 5px; }
+}

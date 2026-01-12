@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prijava Kreatora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kreator.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Prijava Kreatora</h1>
+        
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="POST" class="login-form">
+            <div class="form-group">
+                <label for="lozinka">Lozinka:</label>
+                <input type="password" id="lozinka" name="lozinka" required 
+                       placeholder="Unesite lozinku (nova lozinka = novi kreator)">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Prijavi se</button>
+        </form>
+        
+        <p class="info-text">
+            💡 Napomena: Ako unesete lozinku prvi put, automatski ćete biti kreirani kao novi kreator.
+        </p>
+        
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Nazad</a>
+    </div>
+</body>
+</html>

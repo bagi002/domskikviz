@@ -1,0 +1,790 @@
+/* ==========================================
+   VODITELJ - MODERN DASHBOARD CSS
+   ========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.voditelj-body {
+    font-family: 'Poppins', sans-serif;
+    background: #1a1a2e;
+    min-height: 100vh;
+    color: #fff;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* ==========================================
+   LAYOUT
+   ========================================== */
+
+.voditelj-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ==========================================
+   SIDEBAR
+   ========================================== */
+
+.sidebar {
+    width: 280px;
+    background: linear-gradient(180deg, #16213e 0%, #1a1a2e 100%);
+    border-right: 1px solid rgba(255,255,255,0.1);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+}
+
+.back-link {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.2s;
+}
+
+.back-link:hover {
+    color: #667eea;
+}
+
+/* Kviz Status */
+.kviz-status {
+    padding: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.kviz-status h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #fff;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.status-badge.active {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+}
+
+.status-badge.inactive {
+    background: rgba(255, 152, 0, 0.2);
+    color: #FF9800;
+}
+
+.btn-action {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+}
+
+.btn-start {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+.status-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-pause {
+    flex: 1;
+    background: rgba(255, 152, 0, 0.2);
+    color: #FF9800;
+    border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+.btn-restart {
+    flex: 1;
+    background: rgba(244, 67, 54, 0.2);
+    color: #f44336;
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.btn-pause:hover, .btn-restart:hover {
+    transform: translateY(-1px);
+}
+
+/* Igre Nav */
+.igre-nav {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+}
+
+.igre-nav h3 {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+}
+
+.igra-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid transparent;
+}
+
+.igra-nav-item:hover {
+    background: rgba(102, 126, 234, 0.1);
+    border-color: rgba(102, 126, 234, 0.3);
+}
+
+.igra-nav-item.active {
+    background: rgba(102, 126, 234, 0.2);
+    border-color: #667eea;
+}
+
+.igra-broj {
+    width: 28px;
+    height: 28px;
+    background: rgba(102, 126, 234, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.igra-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.igra-naziv {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.igra-tip {
+    display: block;
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+}
+
+.igra-ikona {
+    font-size: 18px;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+    padding: 15px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.igraci-mini h4 {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    margin-bottom: 10px;
+}
+
+#igraci-mini-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.igrac-chip {
+    background: rgba(102, 126, 234, 0.2);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    color: #667eea;
+}
+
+/* ==========================================
+   MAIN CONTENT
+   ========================================== */
+
+.main-content {
+    flex: 1;
+    margin-left: 280px;
+    padding: 30px;
+    min-height: 100vh;
+}
+
+.content-section {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Welcome Card */
+.welcome-card {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    border-radius: 20px;
+    padding: 60px;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.welcome-icon {
+    font-size: 60px;
+    margin-bottom: 20px;
+}
+
+.welcome-card h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.welcome-card p {
+    color: rgba(255,255,255,0.6);
+}
+
+.quick-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+}
+
+.quick-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 25px 40px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 15px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.quick-btn:hover {
+    background: rgba(102, 126, 234, 0.2);
+    border-color: #667eea;
+    transform: translateY(-3px);
+}
+
+.quick-icon {
+    font-size: 30px;
+}
+
+/* ==========================================
+   GAME HEADER
+   ========================================== */
+
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.game-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.game-icon {
+    font-size: 32px;
+}
+
+.game-title h2 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.game-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-game {
+    padding: 10px 18px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-secondary {
+    background: rgba(255,255,255,0.1);
+    color: white;
+}
+
+.btn-info {
+    background: rgba(33, 150, 243, 0.2);
+    color: #2196F3;
+}
+
+.btn-success {
+    background: rgba(76, 175, 80, 0.2);
+    color: #4CAF50;
+}
+
+.btn-danger {
+    background: rgba(244, 67, 54, 0.2);
+    color: #f44336;
+}
+
+.btn-game:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.2);
+}
+
+/* ==========================================
+   KO ZNA ZNA
+   ========================================== */
+
+.pitanja-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.pitanje-tab {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.pitanje-tab:hover {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.2);
+}
+
+.pitanje-tab.active {
+    border-color: #667eea;
+    background: #667eea;
+}
+
+.pitanje-tab.done {
+    background: rgba(76, 175, 80, 0.3);
+    border-color: #4CAF50;
+}
+
+/* Pitanje Card */
+.pitanje-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 25px;
+}
+
+.pitanje-broj {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #667eea;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.pitanje-tekst {
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 25px;
+    line-height: 1.4;
+}
+
+.odgovori-btns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.odgovor-btn {
+    padding: 15px 20px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+}
+
+.odgovor-btn:hover:not(:disabled) {
+    border-color: #667eea;
+    background: rgba(102, 126, 234, 0.1);
+}
+
+.odgovor-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.odgovor-btn.shown {
+    background: rgba(102, 126, 234, 0.2);
+    border-color: #667eea;
+}
+
+.odgovor-btn.correct {
+    background: rgba(76, 175, 80, 0.3);
+    border-color: #4CAF50;
+}
+
+/* Control Buttons */
+.control-buttons {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.ctrl-btn {
+    flex: 1;
+    padding: 18px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.ctrl-primary {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+}
+
+.ctrl-success {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+}
+
+.ctrl-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+
+/* Buzzer Section */
+.buzzer-section {
+    background: rgba(255, 193, 7, 0.1);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.buzzer-section h3 {
+    font-size: 14px;
+    color: #FFC107;
+    margin-bottom: 15px;
+}
+
+#buzzer-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.buzzer-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    padding: 12px 15px;
+    border-radius: 8px;
+}
+
+.buzzer-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.buzzer-rank {
+    width: 28px;
+    height: 28px;
+    background: #FFC107;
+    color: #1a1a2e;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.buzzer-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-correct, .btn-wrong {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-correct {
+    background: #4CAF50;
+    color: white;
+}
+
+.btn-wrong {
+    background: #f44336;
+    color: white;
+}
+
+.btn-correct:hover, .btn-wrong:hover {
+    transform: scale(1.05);
+}
+
+/* ==========================================
+   ASOCIJACIJE
+   ========================================== */
+
+.asoc-layout {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.asoc-panel {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.asoc-panel h3 {
+    font-size: 14px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 15px;
+}
+
+.phase-panel {
+    grid-column: 1 / -1;
+}
+
+.phase-btns {
+    display: flex;
+    gap: 10px;
+}
+
+.phase-btn {
+    flex: 1;
+    padding: 15px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.05);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.phase-btn:hover {
+    border-color: #667eea;
+}
+
+.phase-btn.active {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-color: transparent;
+}
+
+/* Glasovi */
+#glasovi-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.glas-badge {
+    background: rgba(102, 126, 234, 0.2);
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 13px;
+}
+
+.glas-badge strong {
+    color: #667eea;
+}
+
+.btn-otvori {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-otvori:hover {
+    transform: translateY(-2px);
+}
+
+/* Polja Grid */
+.polja-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.polje-btn {
+    padding: 12px;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.polje-btn:hover:not(:disabled) {
+    background: rgba(102, 126, 234, 0.2);
+    border-color: #667eea;
+}
+
+.polje-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* Odgovori Panel */
+#asoc-odgovori {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.odg-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.odg-item.tacan {
+    background: rgba(76, 175, 80, 0.2);
+    border-left: 3px solid #4CAF50;
+}
+
+.odg-item.netacan {
+    background: rgba(244, 67, 54, 0.2);
+    border-left: 3px solid #f44336;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 1200px) {
+    .asoc-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .sidebar {
+        width: 240px;
+    }
+    
+    .main-content {
+        margin-left: 240px;
+        padding: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .voditelj-layout {
+        flex-direction: column;
+    }
+    
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+    
+    .main-content {
+        margin-left: 0;
+    }
+    
+    .odgovori-btns {
+        grid-template-columns: 1fr;
+    }
+    
+    .control-buttons {
+        flex-direction: column;
+    }
+}

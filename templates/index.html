@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Domaći Kviz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Domaći Kviz</h1>
+        <p>Izaberite kako želite da pristupite aplikaciji:</p>
+        
+        <div class="role-buttons">
+            <a href="{{ url_for('kreator_login') }}" class="btn btn-primary">
+                <span class="icon">🎯</span>
+                <span>Kreator/Voditelj Kviza</span>
+            </a>
+            
+            <a href="{{ url_for('monitor') }}" class="btn btn-secondary">
+                <span class="icon">📺</span>
+                <span>Monitor - Prikaz na Ekranu</span>
+            </a>
+            
+            <a href="{{ url_for('igrac_login') }}" class="btn btn-success">
+                <span class="icon">🎮</span>
+                <span>Igrač</span>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

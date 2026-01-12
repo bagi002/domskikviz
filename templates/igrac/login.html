@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prijava Igrača</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/igrac.css') }}">
+</head>
+<body class="mobile-view">
+    <div class="container mobile-container">
+        <h1>Prijava Igrača</h1>
+        
+        {% if error %}
+        <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+        
+        <form method="POST" class="login-form">
+            <div class="form-group">
+                <label for="korisnicko_ime">Tvoje Ime:</label>
+                <input type="text" id="korisnicko_ime" name="korisnicko_ime" required 
+                       placeholder="Unesi svoje ime">
+            </div>
+            
+            <button type="submit" class="btn btn-success btn-lg">Pridruži se Kvizu</button>
+        </form>
+        
+        <a href="{{ url_for('index') }}" class="btn btn-link">Nazad</a>
+    </div>
+</body>
+</html>

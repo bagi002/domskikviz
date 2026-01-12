@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kreatora</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kreator.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Moji Kvizovi</h1>
+            <a href="{{ url_for('kreator_logout') }}" class="btn btn-link">Odjavi se</a>
+        </div>
+        
+        <div class="actions">
+            <a href="{{ url_for('kreiraj_kviz') }}" class="btn btn-primary">➕ Kreiraj novi kviz</a>
+        </div>
+        
+        <div class="kvizovi-lista">
+            {% if kvizovi %}
+                {% for kviz in kvizovi %}
+                <div class="kviz-card">
+                    <h3>{{ kviz.naziv }}</h3>
+                    <p>Broj igara: {{ kviz.igre|length }}</p>
+                    <p>Datum: {{ kviz.datum_kreiranja.strftime('%d.%m.%Y %H:%M') }}</p>
+                    
+                    {% if kviz.aktivan %}
+                    <span class="badge badge-success">Aktivan</span>
+                    {% endif %}
+                    
+                    <div class="kviz-actions">
+                        <a href="{{ url_for('voditelj', kviz_id=kviz.id) }}" class="btn btn-success">
+                            Upravljaj Kvizom
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state">Nemate kreiranih kvizova. Kliknite "Kreiraj novi kviz" da započnete.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

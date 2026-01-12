@@ -1,0 +1,251 @@
+.mobile-view {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.mobile-container {
+    max-width: 500px;
+    margin: 0 auto;
+}
+
+.igrac-header {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.igrac-header h2 {
+    margin: 0;
+    font-size: 20px;
+    color: #333;
+}
+
+.poeni-display {
+    background: #4CAF50;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.status-message {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 18px;
+    color: #666;
+}
+
+#ko-zna-zna-ui {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+#pitanje-prikaz {
+    background: #e3f2fd;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 18px;
+    text-align: center;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#odgovori-btn {
+    width: 100%;
+    padding: 30px;
+    font-size: 24px;
+    font-weight: bold;
+    animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+#odgovor-status {
+    margin-top: 20px;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 16px;
+}
+
+#odgovor-status.uspeh {
+    background: #4CAF50;
+    color: white;
+}
+
+#odgovor-status.cekanje {
+    background: #FFC107;
+    color: white;
+}
+
+#asocijacije-ui {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.polja-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.polja-kolona {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.polje-btn {
+    padding: 20px;
+    border: 2px solid #667eea;
+    background: white;
+    color: #667eea;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.polje-btn:hover {
+    background: #667eea;
+    color: white;
+}
+
+.polje-btn.selected {
+    background: #667eea;
+    color: white;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+}
+
+.polje-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#glas-status {
+    margin-top: 15px;
+    padding: 10px;
+    background: #e8f5e9;
+    border-radius: 8px;
+    text-align: center;
+    color: #2e7d32;
+}
+
+.kolone-btns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.kolona-btn {
+    padding: 30px;
+    border: 3px solid #667eea;
+    background: white;
+    color: #667eea;
+    border-radius: 15px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.kolona-btn:hover {
+    background: #667eea;
+    color: white;
+    transform: scale(1.05);
+}
+
+.kolona-btn.selected {
+    background: #667eea;
+    color: white;
+    box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+}
+
+.konacno-btn {
+    grid-column: span 2;
+    background: #4CAF50;
+    border-color: #4CAF50;
+    color: white;
+}
+
+.konacno-btn:hover {
+    background: #45a049;
+    border-color: #45a049;
+}
+
+#odgovor-forma {
+    margin-top: 20px;
+}
+
+#odgovor-forma input {
+    width: 100%;
+    padding: 15px;
+    font-size: 18px;
+    border: 2px solid #667eea;
+    border-radius: 10px;
+    margin-bottom: 10px;
+}
+
+#odgovor-forma button {
+    width: 100%;
+    padding: 15px;
+    font-size: 18px;
+}
+
+#pogadjanje-status {
+    margin-top: 15px;
+    padding: 15px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+#pogadjanje-status.tacan {
+    background: #4CAF50;
+    color: white;
+}
+
+#pogadjanje-status.netacan {
+    background: #f44336;
+    color: white;
+}
+
+@media (max-width: 480px) {
+    .polja-grid {
+        gap: 5px;
+    }
+    
+    .polje-btn {
+        padding: 15px 5px;
+        font-size: 14px;
+    }
+    
+    .kolone-btns {
+        gap: 10px;
+    }
+    
+    .kolona-btn {
+        padding: 20px;
+        font-size: 20px;
+    }
+}

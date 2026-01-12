@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor - Domaći Kviz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/monitor.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Russo+One&display=swap" rel="stylesheet">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body class="monitor-view">
+    <div class="monitor-container">
+        
+        <!-- POZADINSKI LOGO - uvek vidljiv -->
+        <div class="background-logo">
+            <div class="logo-container background-fade">
+                <div class="logo-icon">🎯</div>
+                <h1 class="logo-text">
+                    <span class="logo-domski">DOMSKI</span>
+                    <span class="logo-kviz">KVIZ</span>
+                </h1>
+            </div>
+            <div class="particles">
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+            </div>
+        </div>
+        
+        <!-- POČETNI EKRAN - Nema kviza -->
+        <div id="pocetni-ekran" class="pocetni-ekran {% if kviz %}hidden{% endif %}">
+            <div class="logo-container">
+                <div class="logo-icon">🎯</div>
+                <h1 class="logo-text">
+                    <span class="logo-domski">DOMSKI</span>
+                    <span class="logo-kviz">KVIZ</span>
+                </h1>
+                <div class="logo-tagline">Testiraj svoje znanje!</div>
+            </div>
+        </div>
+        
+        <!-- KVIZ AKTIVAN ALI IGRA NIJE POKRENUTA -->
+        <div id="kviz-cekanje" class="kviz-cekanje {% if not kviz %}hidden{% endif %}">
+            <div class="kviz-header">
+                <div class="mini-logo">🎯 DOMSKI KVIZ</div>
+            </div>
+            <div class="kviz-info">
+                <div class="kviz-naziv-veliki" id="naziv-kviza-veliki">
+                    {% if kviz %}{{ kviz.naziv }}{% endif %}
+                </div>
+                <div class="cekanje-poruka" id="cekanje-poruka">
+                    <div class="spinner"></div>
+                    <span>Čekanje da voditelj pokrene igru...</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- GLAVNI PRIKAZ IGRE -->
+        <div id="glavni-prikaz" class="hidden">
+            <div class="game-header">
+                <div class="mini-logo">🎯 DOMSKI KVIZ</div>
+                <div class="kviz-naziv-header" id="kviz-naziv-header"></div>
+            </div>
+            
+            <!-- Ko Zna Zna prikaz -->
+            <div id="ko-zna-zna-prikaz" class="game-content hidden">
+                <div id="naziv-igre" class="naziv-igre"></div>
+                <div id="pitanje-tekst" class="pitanje hidden"></div>
+                <div id="odgovori-prikaz" class="odgovori-grid"></div>
+            </div>
+            
+            <!-- Asocijacije prikaz - Slagalica stil -->
+            <div id="asocijacije-prikaz" class="game-content hidden">
+                <div class="asocijacije-slagalica">
+                    <!-- Gornji red: A i B -->
+                    <div class="asocijacije-gornji-red">
+                        <!-- Kolona A - gore levo -->
+                        <div class="kolona kolona-a">
+                            <div class="polje" data-polje="A1" id="polje-A1">?</div>
+                            <div class="polje" data-polje="A2" id="polje-A2">?</div>
+                            <div class="polje" data-polje="A3" id="polje-A3">?</div>
+                            <div class="polje" data-polje="A4" id="polje-A4">?</div>
+                            <div class="kolona-resenje" id="resenje-A">A</div>
+                        </div>
+                        
+                        <!-- Kolona B - gore desno -->
+                        <div class="kolona kolona-b">
+                            <div class="polje" data-polje="B1" id="polje-B1">?</div>
+                            <div class="polje" data-polje="B2" id="polje-B2">?</div>
+                            <div class="polje" data-polje="B3" id="polje-B3">?</div>
+                            <div class="polje" data-polje="B4" id="polje-B4">?</div>
+                            <div class="kolona-resenje" id="resenje-B">B</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sredina: Konačno rešenje -->
+                    <div class="konacno-resenje-container">
+                        <div class="konacno-resenje" id="konacno-resenje">?</div>
+                    </div>
+                    
+                    <!-- Donji red: C i D -->
+                    <div class="asocijacije-donji-red">
+                        <!-- Kolona C - dole levo -->
+                        <div class="kolona kolona-c">
+                            <div class="kolona-resenje" id="resenje-C">C</div>
+                            <div class="polje" data-polje="C1" id="polje-C1">?</div>
+                            <div class="polje" data-polje="C2" id="polje-C2">?</div>
+                            <div class="polje" data-polje="C3" id="polje-C3">?</div>
+                            <div class="polje" data-polje="C4" id="polje-C4">?</div>
+                        </div>
+                        
+                        <!-- Kolona D - dole desno -->
+                        <div class="kolona kolona-d">
+                            <div class="kolona-resenje" id="resenje-D">D</div>
+                            <div class="polje" data-polje="D1" id="polje-D1">?</div>
+                            <div class="polje" data-polje="D2" id="polje-D2">?</div>
+                            <div class="polje" data-polje="D3" id="polje-D3">?</div>
+                            <div class="polje" data-polje="D4" id="polje-D4">?</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Bodovna tabela -->
+            <div id="bodovna-tabela-prikaz" class="game-content hidden">
+                <h1 class="tabela-naslov">🏆 BODOVNA TABELA</h1>
+                <table id="bodovna-tabela">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Igrač</th>
+                            <th>Poeni</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bodovi-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let kvizId = {% if kviz %}{{ kviz.id }}{% else %}null{% endif %};
+        let kvizNaziv = {% if kviz %}"{{ kviz.naziv }}"{% else %}null{% endif %};
+    </script>
+    <script src="{{ url_for('static', filename='js/monitor.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kreiraj Kviz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kreator.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Kreiraj Novi Kviz</h1>
+        
+        <div id="kreator-form">
+            <div class="form-group">
+                <label for="naziv_kviza">Naziv Kviza:</label>
+                <input type="text" id="naziv_kviza" placeholder="Unesite naziv kviza" required>
+            </div>
+            
+            <h2>Igre</h2>
+            <div id="igre-container"></div>
+            
+            <div class="btn-group">
+                <button onclick="dodajIgru('ko_zna_zna')" class="btn btn-primary">➕ Dodaj Ko Zna Zna</button>
+                <button onclick="dodajIgru('asocijacije')" class="btn btn-secondary">➕ Dodaj Asocijacije</button>
+            </div>
+            
+            <hr>
+            
+            <div class="btn-group">
+                <button onclick="sacuvajKviz()" class="btn btn-success">💾 Sačuvaj Kviz</button>
+                <a href="{{ url_for('kreator_dashboard') }}" class="btn btn-link">Otkaži</a>
+            </div>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/kreator.js') }}"></script>
+</body>
+</html>

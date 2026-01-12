@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voditelj - {{ kviz.naziv }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/voditelj.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body class="voditelj-body">
+    <div class="voditelj-layout">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">🎯 DOMSKI KVIZ</div>
+                <a href="{{ url_for('kreator_dashboard') }}" class="back-link">← Dashboard</a>
+            </div>
+            
+            <div class="kviz-status">
+                <h2>{{ kviz.naziv }}</h2>
+                {% if not kviz.aktivan %}
+                <div class="status-badge inactive">⏸️ Neaktivan</div>
+                <button onclick="pokreniKviz()" class="btn-action btn-start">
+                    🚀 Pokreni Kviz
+                </button>
+                {% else %}
+                <div class="status-badge active">🟢 Aktivan</div>
+                <div class="status-actions">
+                    <button onclick="zaustaviKviz()" class="btn-action btn-pause">⏸️ Pauza</button>
+                    <button onclick="restartujKviz()" class="btn-action btn-restart">🔄 Reset</button>
+                </div>
+                {% endif %}
+            </div>
+            
+            <nav class="igre-nav">
+                <h3>📋 Igre</h3>
+                {% for igra in kviz.igre %}
+                <div class="igra-nav-item" data-igra-id="{{ igra.id }}" onclick="pokreniIgru({{ igra.id }}, '{{ igra.tip_igre }}')">
+                    <span class="igra-broj">{{ igra.redosled }}</span>
+                    <div class="igra-info">
+                        <span class="igra-naziv">{{ igra.naziv_runde }}</span>
+                        <span class="igra-tip">{{ 'Ko Zna Zna' if igra.tip_igre == 'ko_zna_zna' else 'Asocijacije' }}</span>
+                    </div>
+                    <span class="igra-ikona">{{ '❓' if igra.tip_igre == 'ko_zna_zna' else '🔗' }}</span>
+                </div>
+                {% endfor %}
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="igraci-mini">
+                    <h4>👥 Igrači (<span id="broj-igraca">0</span>)</h4>
+                    <div id="igraci-mini-lista"></div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- Default view -->
+            <div id="default-view" class="content-section">
+                <div class="welcome-card">
+                    <div class="welcome-icon">🎮</div>
+                    <h1>Izaberi igru iz menija</h1>
+                    <p>Klikni na neku od igara sa leve strane da započneš</p>
+                </div>
+                <div class="quick-actions">
+                    <button onclick="prikaziBodove()" class="quick-btn">
+                        <span class="quick-icon">📊</span>
+                        <span>Bodovna Tabela</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Ko Zna Zna View -->
+            <div id="ko-zna-zna-view" class="content-section hidden">
+                <div class="game-header">
+                    <div class="game-title">
+                        <span class="game-icon">❓</span>
+                        <h2 id="kzz-naziv">Ko Zna Zna</h2>
+                    </div>
+                    <div class="game-actions">
+                        <button onclick="prikaziNazivIgre()" class="btn-game btn-secondary">🎯 Naziv</button>
+                        <button onclick="prikaziBodovnuTabelu()" class="btn-game btn-info">📊 Bodovi</button>
+                        <button onclick="vratiSeUIgru()" class="btn-game btn-success hidden" id="btn-vrati-kzz">↩️ Nazad</button>
+                        <button onclick="zaustaviIgru()" class="btn-game btn-danger">⏹️ Završi</button>
+                    </div>
+                </div>
+                
+                <div class="pitanja-tabs" id="pitanja-tabs"></div>
+                
+                <div class="pitanje-card" id="pitanje-card">
+                    <div class="pitanje-broj" id="pitanje-broj">Pitanje 1</div>
+                    <div class="pitanje-tekst" id="pitanje-tekst-display"></div>
+                    
+                    <div class="odgovori-btns" id="odgovori-btns"></div>
+                    
+                    <div class="control-buttons">
+                        <button onclick="prikaziPitanjeNaEkran()" class="ctrl-btn ctrl-primary" id="btn-prikazi-pitanje">
+                            📺 Prikaži Pitanje
+                        </button>
+                        <button onclick="startOdgovaranje()" class="ctrl-btn ctrl-success" id="btn-start">
+                            ▶️ START
+                        </button>
+                    </div>
+                    
+                    <div class="buzzer-section" id="buzzer-section">
+                        <h3>🔔 Red za odgovaranje</h3>
+                        <div id="buzzer-lista"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Asocijacije View -->
+            <div id="asocijacije-view" class="content-section hidden">
+                <div class="game-header">
+                    <div class="game-title">
+                        <span class="game-icon">🔗</span>
+                        <h2 id="asoc-naziv">Asocijacije</h2>
+                    </div>
+                    <div class="game-actions">
+                        <button onclick="prikaziBodovnuTabelu()" class="btn-game btn-info">📊 Bodovi</button>
+                        <button onclick="vratiSeUIgru()" class="btn-game btn-success hidden" id="btn-vrati-asoc">↩️ Nazad</button>
+                        <button onclick="zaustaviIgru()" class="btn-game btn-danger">⏹️ Završi</button>
+                    </div>
+                </div>
+                
+                <div class="asoc-layout">
+                    <div class="asoc-panel phase-panel">
+                        <div class="phase-btns">
+                            <button onclick="novoGlasanje()" class="phase-btn active" id="btn-glasanje">🗳️ Glasanje</button>
+                            <button onclick="startPogodjanje()" class="phase-btn" id="btn-pogodjanje">🎯 Pogađanje</button>
+                        </div>
+                    </div>
+                    
+                    <div class="asoc-panel glasovi-panel">
+                        <h3>🗳️ Glasovi</h3>
+                        <div id="glasovi-lista"></div>
+                        <button id="btn-otvori-top" class="btn-otvori hidden">Otvori najpopularnije</button>
+                    </div>
+                    
+                    <div class="asoc-panel polja-panel">
+                        <h3>📋 Polja</h3>
+                        <div class="polja-grid" id="polja-grid"></div>
+                    </div>
+                    
+                    <div class="asoc-panel odgovori-panel">
+                        <h3>📝 Odgovori</h3>
+                        <div id="asoc-odgovori"></div>
+                    </div>
+                </div>
+            </div>
+            
+        </main>
+    </div>
+    
+    <script>
+        const kvizId = {{ kviz.id }};
+        const kvizData = {{ igre_data | tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='js/voditelj.js') }}"></script>
+</body>
+</html>

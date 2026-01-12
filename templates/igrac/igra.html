@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kviz - {{ igrac.korisnicko_ime }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/igrac.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+</head>
+<body class="mobile-view">
+    <div class="container mobile-container">
+        <div class="igrac-header">
+            <h2>{{ igrac.korisnicko_ime }}</h2>
+            <div class="poeni-display">Poeni: <span id="poeni">{{ igrac.poeni }}</span></div>
+        </div>
+        
+        <div id="status-poruka" class="status-message">
+            Čekaj da voditelj pokrene igru...
+        </div>
+        
+        <!-- Ko Zna Zna interfejs -->
+        <div id="ko-zna-zna-ui" style="display: none;">
+            <div id="pitanje-prikaz"></div>
+            <button id="odgovori-btn" class="btn btn-primary btn-lg" style="display: none;" 
+                    onclick="odgovori()">ODGOVORI!</button>
+            <div id="odgovor-status"></div>
+        </div>
+        
+        <!-- Asocijacije interfejs -->
+        <div id="asocijacije-ui" style="display: none;">
+            <!-- Glasanje za polje -->
+            <div id="glasanje-ui" style="display: none;">
+                <h3>Izaberi polje za otvaranje:</h3>
+                <div class="polja-grid">
+                    <div class="polja-kolona">
+                        <button onclick="glasajZaPolje('A1')" class="polje-btn">A1</button>
+                        <button onclick="glasajZaPolje('A2')" class="polje-btn">A2</button>
+                        <button onclick="glasajZaPolje('A3')" class="polje-btn">A3</button>
+                        <button onclick="glasajZaPolje('A4')" class="polje-btn">A4</button>
+                    </div>
+                    <div class="polja-kolona">
+                        <button onclick="glasajZaPolje('B1')" class="polje-btn">B1</button>
+                        <button onclick="glasajZaPolje('B2')" class="polje-btn">B2</button>
+                        <button onclick="glasajZaPolje('B3')" class="polje-btn">B3</button>
+                        <button onclick="glasajZaPolje('B4')" class="polje-btn">B4</button>
+                    </div>
+                    <div class="polja-kolona">
+                        <button onclick="glasajZaPolje('C1')" class="polje-btn">C1</button>
+                        <button onclick="glasajZaPolje('C2')" class="polje-btn">C2</button>
+                        <button onclick="glasajZaPolje('C3')" class="polje-btn">C3</button>
+                        <button onclick="glasajZaPolje('C4')" class="polje-btn">C4</button>
+                    </div>
+                    <div class="polja-kolona">
+                        <button onclick="glasajZaPolje('D1')" class="polje-btn">D1</button>
+                        <button onclick="glasajZaPolje('D2')" class="polje-btn">D2</button>
+                        <button onclick="glasajZaPolje('D3')" class="polje-btn">D3</button>
+                        <button onclick="glasajZaPolje('D4')" class="polje-btn">D4</button>
+                    </div>
+                </div>
+                <div id="glas-status"></div>
+            </div>
+            
+            <!-- Pogađanje -->
+            <div id="pogodjanje-ui" style="display: none;">
+                <h3>Pogodi kolonu ili konačno:</h3>
+                <div class="kolone-btns">
+                    <button onclick="izaberiKolonu('A')" class="kolona-btn">A</button>
+                    <button onclick="izaberiKolonu('B')" class="kolona-btn">B</button>
+                    <button onclick="izaberiKolonu('C')" class="kolona-btn">C</button>
+                    <button onclick="izaberiKolonu('D')" class="kolona-btn">D</button>
+                    <button onclick="izaberiKolonu('KONACNO')" class="kolona-btn konacno-btn">KONAČNO</button>
+                </div>
+                
+                <div id="odgovor-forma" style="display: none;">
+                    <input type="text" id="odgovor-input" placeholder="Unesi odgovor">
+                    <button onclick="posaljiOdgovor()" class="btn btn-success">Pošalji</button>
+                </div>
+                
+                <div id="pogadjanje-status"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const igracId = {{ igrac.id }};
+        const kvizId = {{ igrac.kviz_id }};
+    </script>
+    <script src="{{ url_for('static', filename='js/igrac.js') }}"></script>
+</body>
+</html>

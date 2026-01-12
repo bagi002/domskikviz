@@ -1,0 +1,289 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 2px solid #eee;
+}
+
+.actions {
+    margin-bottom: 30px;
+}
+
+.kvizovi-lista {
+    display: grid;
+    gap: 20px;
+}
+
+.kviz-card {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid #e0e0e0;
+    transition: all 0.3s ease;
+}
+
+.kviz-card:hover {
+    border-color: #667eea;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+}
+
+.kviz-card h3 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.kviz-card p {
+    margin-bottom: 10px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.kviz-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+/* Kreiranje kviza */
+#igre-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.igra-item-edit {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid #e0e0e0;
+}
+
+.igra-item-edit h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.btn-remove {
+    background: #f44336;
+    color: white;
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.btn-remove:hover {
+    background: #da190b;
+}
+
+.pitanja-container {
+    margin-top: 15px;
+}
+
+.pitanje-item {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+}
+
+.odgovori-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.odgovor-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.odgovor-input input[type="text"] {
+    flex: 1;
+}
+
+.odgovor-input input[type="radio"] {
+    width: auto;
+}
+
+.btn-add-small {
+    background: #2196F3;
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.btn-add-small:hover {
+    background: #0b7dda;
+}
+
+/* Voditelj */
+.voditelj-container {
+    max-width: 1200px;
+}
+
+.voditelj-controls {
+    background: #e3f2fd;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.igre-lista .igra-item {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.igra-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#igra-kontrole {
+    background: #fff3e0;
+    padding: 30px;
+    border-radius: 10px;
+    margin-top: 30px;
+}
+
+#pitanja-kontrole {
+    margin-top: 20px;
+}
+
+.pitanje-kontrola {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    border: 2px solid #ddd;
+}
+
+.odgovori-kontrola {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.lista-igraca {
+    margin-top: 15px;
+}
+
+.igrac-odgovor {
+    background: #e3f2fd;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.validacija-btns {
+    display: flex;
+    gap: 5px;
+}
+
+.btn-tacan {
+    background: #4CAF50;
+    color: white;
+    padding: 5px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-netacan {
+    background: #f44336;
+    color: white;
+    padding: 5px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.bodovi-sekcija {
+    margin-top: 30px;
+    text-align: center;
+}
+
+#igraci-lista {
+    margin-top: 30px;
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+#igraci-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.igrac-badge {
+    background: #667eea;
+    color: white;
+    padding: 10px;
+    border-radius: 5px;
+    text-align: center;
+    font-size: 14px;
+}
+
+#glasovi-prikaz {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.polje-glas {
+    display: inline-block;
+    background: #e3f2fd;
+    padding: 5px 10px;
+    border-radius: 5px;
+    margin: 5px;
+    font-size: 14px;
+}
+
+#odgovori-prikaz {
+    margin-top: 20px;
+}
+
+.odgovor-rezultat {
+    background: white;
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border-left: 4px solid #2196F3;
+}
+
+.odgovor-rezultat.tacan {
+    border-left-color: #4CAF50;
+    background: #e8f5e9;
+}
+
+.odgovor-rezultat.netacan {
+    border-left-color: #f44336;
+    background: #ffebee;
+}
