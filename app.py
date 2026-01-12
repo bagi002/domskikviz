@@ -466,6 +466,22 @@ def handle_zaustavi_igru(data):
     }, room=f'kviz_{igra.kviz_id}')
 
 
+# ==========================================
+# PRAVILA IGRE
+# ==========================================
+
+@socketio.on('prikazi_pravila')
+def handle_prikazi_pravila(data):
+    kviz_id = data.get('kviz_id')
+    tip_igre = data.get('tip_igre')
+    
+    print(f'SERVER: Prikazujem pravila za {tip_igre}')
+    
+    socketio.emit('prikazi_pravila', {
+        'tip_igre': tip_igre
+    }, room=f'kviz_{kviz_id}')
+
+
 # Ko Zna Zna eventi
 @socketio.on('prikazi_pitanje')
 def handle_prikazi_pitanje(data):
@@ -687,10 +703,19 @@ def handle_glas(data):
     
     global trenutna_igra_state
     if igra.kviz_id not in trenutna_igra_state:
-        trenutna_igra_state[igra.kviz_id] = {'glasovi': {}}
+        trenutna_igra_state[igra.kviz_id] = {'glasovi': {}, 'otvorena_polja': [], 'pogodjena_kolone': []}
     
     if 'glasovi' not in trenutna_igra_state[igra.kviz_id]:
         trenutna_igra_state[igra.kviz_id]['glasovi'] = {}
+    
+    # Provjeri da li je polje već otvoreno ili kolona pogođena
+    kolona = polje[0]  # A, B, C ili D
+    otvorena_polja_ids = [p['polje'] for p in trenutna_igra_state[igra.kviz_id].get('otvorena_polja', [])]
+    pogodjena_kolone = trenutna_igra_state[igra.kviz_id].get('pogodjena_kolone', [])
+    
+    if polje in otvorena_polja_ids or kolona in pogodjena_kolone:
+        # Polje je već otvoreno ili kolona je pogođena - ignoriši glas
+        return
     
     trenutna_igra_state[igra.kviz_id]['glasovi'][igrac.id] = polje
     
@@ -751,6 +776,7 @@ def handle_odgovor_asocijacija(data):
     
     tacan = False
     poeni = 0
+    kasno = False  # Oznaka da je odgovor bio tačan ali neko je bio brži
     
     global trenutna_igra_state
     if igra.kviz_id not in trenutna_igra_state:
@@ -758,13 +784,52 @@ def handle_odgovor_asocijacija(data):
     
     # Provjeri odgovor
     if kolona == 'KONACNO':
+        # Ne može se pogađati KONACNO dok nije pogođena bar jedna kolona
+        broj_pogodenih = len(trenutna_igra_state[igra.kviz_id].get('pogodjena_kolone', []))
+        if broj_pogodenih == 0:
+            socketio.emit('odgovor_asocijacija_rezultat', {
+                'igrac_id': igrac.id,
+                'ime': igrac.korisnicko_ime,
+                'kolona': kolona,
+                'odgovor': odgovor,
+                'tacan': False,
+                'poeni': 0,
+                'ukupno_poena': igrac.poeni,
+                'poruka': 'Najpre morate pogoditi bar jednu kolonu!'
+            }, room=f'kviz_{igra.kviz_id}')
+            return
+            
         if odgovor.lower().strip() == podaci['konacno'].lower().strip():
+            # Provjeri da li je već neko pogodio konačno
+            if trenutna_igra_state[igra.kviz_id].get('konacno_pogodeno', False):
+                # Već je neko pogodio - pošalji poruku da je kasno
+                socketio.emit('odgovor_asocijacija_rezultat', {
+                    'igrac_id': igrac.id,
+                    'ime': igrac.korisnicko_ime,
+                    'kolona': kolona,
+                    'odgovor': odgovor,
+                    'tacan': False,
+                    'kasno': True,  # Posebna oznaka da je bio tačan ali kasno
+                    'poeni': 0,
+                    'ukupno_poena': igrac.poeni
+                }, room=f'kviz_{igra.kviz_id}')
+                return
+            
             tacan = True
-            # Poeni za konačno = broj pogođenih kolona * 2 * poeni po koloni
-            broj_otvorenih = len([p for p in trenutna_igra_state[igra.kviz_id]['otvorena_polja']])
-            broj_po_koloni = broj_otvorenih // 4 if broj_otvorenih > 0 else 1
-            poeni_osnova = max(3, 7 - broj_po_koloni)
-            poeni = len(trenutna_igra_state[igra.kviz_id].get('pogodjena_kolone', [])) * 2 * poeni_osnova
+            trenutna_igra_state[igra.kviz_id]['konacno_pogodeno'] = True
+            
+            # Poeni za konačno zavise od broja POGOĐENIH kolona
+            broj_pogodenih_kolona = len(trenutna_igra_state[igra.kviz_id].get('pogodjena_kolone', []))
+            if broj_pogodenih_kolona == 0:
+                poeni = 12  # Nijedna kolona nije pogođena
+            elif broj_pogodenih_kolona == 1:
+                poeni = 12
+            elif broj_pogodenih_kolona == 2:
+                poeni = 10
+            elif broj_pogodenih_kolona == 3:
+                poeni = 8
+            else:
+                poeni = 6  # Sve 4 kolone pogođene
             
             # Otvori sva polja i sve kolone
             sva_polja = []
@@ -785,10 +850,26 @@ def handle_odgovor_asocijacija(data):
                 'sva_resenja': sva_resenja,
                 'poeni': poeni,
                 'igrac_id': igrac.id,
-                'ime': igrac.korisnicko_ime
+                'ime': igrac.korisnicko_ime,
+                'ukupno_poena': igrac.poeni + poeni  # Dodato za real-time update
             }, room=f'kviz_{igra.kviz_id}')
     else:
         if kolona in ['A', 'B', 'C', 'D']:
+            # Provjeri da li kolona ima bar jedno otvoreno polje
+            otvorena_u_koloni = [p for p in trenutna_igra_state[igra.kviz_id].get('otvorena_polja', []) if p['polje'].startswith(kolona)]
+            if len(otvorena_u_koloni) == 0:
+                socketio.emit('odgovor_asocijacija_rezultat', {
+                    'igrac_id': igrac.id,
+                    'ime': igrac.korisnicko_ime,
+                    'kolona': kolona,
+                    'odgovor': odgovor,
+                    'tacan': False,
+                    'poeni': 0,
+                    'ukupno_poena': igrac.poeni,
+                    'poruka': f'Kolona {kolona} nema otvorenih polja!'
+                }, room=f'kviz_{igra.kviz_id}')
+                return
+            
             if odgovor.lower().strip() == podaci['kolone'][kolona].lower().strip():
                 # Provjeri da li je već pogođeno
                 if kolona not in trenutna_igra_state[igra.kviz_id].get('pogodjena_kolone', []):
@@ -824,8 +905,12 @@ def handle_odgovor_asocijacija(data):
                         'poeni': poeni,
                         'igrac_id': igrac.id,
                         'ime': igrac.korisnicko_ime,
+                        'ukupno_poena': igrac.poeni + poeni,  # Dodato za real-time update
                         'otvorena_polja': trenutna_igra_state[igra.kviz_id]['otvorena_polja']
                     }, room=f'kviz_{igra.kviz_id}')
+                else:
+                    # Kolona je već pogođena - odgovor je bio tačan ali kasno
+                    kasno = True
     
     if tacan:
         igrac.poeni += poeni
@@ -843,15 +928,18 @@ def handle_odgovor_asocijacija(data):
         
         # NE prikazuj bodovnu tabelu automatski - igra se nastavlja
     
-    # Obavijesti voditelja
-    socketio.emit('odgovor_asocijacija_rezultat', {
-        'igrac_id': igrac.id,
-        'ime': igrac.korisnicko_ime,
-        'kolona': kolona,
-        'odgovor': odgovor,
-        'tacan': tacan,
-        'poeni': poeni
-    }, room=f'kviz_{igra.kviz_id}')
+    # Obavijesti voditelja (za kolone, ne za konačno jer to već ima svoj emit)
+    if kolona != 'KONACNO':
+        socketio.emit('odgovor_asocijacija_rezultat', {
+            'igrac_id': igrac.id,
+            'ime': igrac.korisnicko_ime,
+            'kolona': kolona,
+            'odgovor': odgovor,
+            'tacan': tacan,
+            'kasno': kasno,  # Neko je bio brži
+            'poeni': poeni,
+            'ukupno_poena': igrac.poeni  # Dodato za real-time update
+        }, room=f'kviz_{igra.kviz_id}')
 
 
 def posalji_bodovnu_tabelu(kviz_id):

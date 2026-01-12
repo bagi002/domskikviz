@@ -21,6 +21,17 @@ socket.on('connect', () => {
 });
 
 // ==========================================
+// PRAVILA IGRE
+// ==========================================
+
+function prikaziPravila(tipIgre) {
+    socket.emit('prikazi_pravila', {
+        kviz_id: kvizId,
+        tip_igre: tipIgre
+    });
+}
+
+// ==========================================
 // KVIZ KONTROLE
 // ==========================================
 
@@ -200,7 +211,12 @@ function izaberiPitanje(index) {
     pitanje.odgovori.forEach((odg, i) => {
         const btn = document.createElement('button');
         btn.className = 'odgovor-btn';
-        btn.innerHTML = `<strong>${i + 1}.</strong> ${odg}`;
+        // Označi tačan odgovor sa zvezdicom
+        const isTacan = (i === pitanje.tacan);
+        btn.innerHTML = `<strong>${i + 1}.</strong> ${odg}${isTacan ? ' <span class="tacan-marker">★ TAČAN</span>' : ''}`;
+        if (isTacan) {
+            btn.classList.add('tacan-odgovor');
+        }
         btn.onclick = () => prikaziOdgovor(index, i, btn);
         odgovoriBtns.appendChild(btn);
     });

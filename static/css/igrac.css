@@ -182,6 +182,22 @@
     box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
 }
 
+.kolona-btn.locked {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: #e0e0e0;
+    border-color: #bdbdbd;
+    color: #9e9e9e;
+}
+
+.kolona-btn.solved {
+    background: #4CAF50;
+    border-color: #4CAF50;
+    color: white;
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 .konacno-btn {
     grid-column: span 2;
     background: #4CAF50;
@@ -227,6 +243,27 @@
 
 #pogadjanje-status.netacan {
     background: #f44336;
+    color: white;
+}
+
+/* Univerzalne klase za odgovor status */
+.odgovor-status.success {
+    background: #4CAF50;
+    color: white;
+}
+
+.odgovor-status.error {
+    background: #f44336;
+    color: white;
+}
+
+.odgovor-status.warning {
+    background: #FF9800;
+    color: white;
+}
+
+.odgovor-status.waiting {
+    background: #667eea;
     color: white;
 }
 

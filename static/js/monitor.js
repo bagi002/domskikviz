@@ -7,6 +7,35 @@ let trenutniKvizId = null;
 let trenutnaIgraInfo = null;
 let autoNazivTimeout = null;
 
+// ==========================================
+// FULLSCREEN FUNKCIONALNOST
+// ==========================================
+
+function toggleFullscreen() {
+    const icon = document.getElementById('fullscreen-icon');
+    
+    if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().then(() => {
+            icon.textContent = '⛶';
+        }).catch(err => {
+            console.log('Fullscreen error:', err);
+        });
+    } else {
+        document.exitFullscreen().then(() => {
+            icon.textContent = '⛶';
+        });
+    }
+}
+
+document.addEventListener('fullscreenchange', () => {
+    const icon = document.getElementById('fullscreen-icon');
+    if (document.fullscreenElement) {
+        icon.textContent = '⛶';
+    } else {
+        icon.textContent = '⛶';
+    }
+});
+
 // Elementi
 const pocetniEkran = document.getElementById('pocetni-ekran');
 const kvizCekanje = document.getElementById('kviz-cekanje');
@@ -81,6 +110,8 @@ function sakrijSveGameContent() {
     document.getElementById('ko-zna-zna-prikaz').classList.add('hidden');
     document.getElementById('asocijacije-prikaz').classList.add('hidden');
     document.getElementById('bodovna-tabela-prikaz').classList.add('hidden');
+    const pravilaPrikaz = document.getElementById('pravila-prikaz');
+    if (pravilaPrikaz) pravilaPrikaz.classList.add('hidden');
 }
 
 // ==========================================
@@ -102,6 +133,88 @@ socket.on('kviz_pokrenut', (data) => {
     document.getElementById('naziv-kviza-veliki').textContent = data.naziv;
     document.getElementById('kviz-naziv-header').textContent = data.naziv;
     prikaziKvizCekanje();
+});
+
+// ==========================================
+// PRAVILA IGRE
+// ==========================================
+
+socket.on('prikazi_pravila', (data) => {
+    console.log('MONITOR: Prikazujem pravila za', data.tip_igre);
+    
+    prikaziGlavniPrikaz();
+    sakrijSveGameContent();
+    
+    const pravilaPrikaz = document.getElementById('pravila-prikaz');
+    if (!pravilaPrikaz) return;
+    
+    pravilaPrikaz.classList.remove('hidden');
+    
+    const pravilaNaslov = document.getElementById('pravila-naslov');
+    const pravilaTekst = document.getElementById('pravila-tekst');
+    
+    if (data.tip_igre === 'ko_zna_zna') {
+        pravilaNaslov.textContent = '❓ KO ZNA ZNA - Pravila';
+        pravilaTekst.innerHTML = `
+            <div class="pravilo">
+                <span class="pravilo-icon">📺</span>
+                <p>Voditelj prikazuje pitanje na ekranu</p>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">🔢</span>
+                <p>Zatim se prikazuju 4 ponuđena odgovora</p>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">🖐️</span>
+                <p>Kada voditelj kaže START, pritisnite dugme ODGOVORI na telefonu</p>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">⏱️</span>
+                <p>Ko prvi pritisne, prvi odgovara naglas</p>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">✅</span>
+                <p>Tačan odgovor: <strong>+10 poena</strong></p>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">❌</span>
+                <p>Netačan odgovor: <strong>-5 poena</strong>, sledeći igrač pokušava</p>
+            </div>
+        `;
+    } else if (data.tip_igre === 'asocijacije') {
+        pravilaNaslov.textContent = '🔗 ASOCIJACIJE - Pravila';
+        pravilaTekst.innerHTML = `
+            <div class="pravilo">
+                <span class="pravilo-icon">📋</span>
+                <p>Tabla ima 4 kolone (A, B, C, D) sa po 4 polja</p>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">🗳️</span>
+                <p><strong>GLASANJE:</strong> Izaberite polje koje želite da otvorite</p>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">👁️</span>
+                <p>Polje sa najviše glasova se otvara</p>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">💡</span>
+                <p><strong>POGAĐANJE:</strong> Izaberite kolonu i unesite rešenje</p>
+            </div>
+            <div class="pravilo-bodovi">
+                <h4>Bodovanje po koloni:</h4>
+                <ul>
+                    <li>1 otvoreno polje = <strong>6 poena</strong></li>
+                    <li>2 otvorena polja = <strong>5 poena</strong></li>
+                    <li>3 otvorena polja = <strong>4 poena</strong></li>
+                    <li>4 otvorena polja = <strong>3 poena</strong></li>
+                </ul>
+            </div>
+            <div class="pravilo">
+                <span class="pravilo-icon">⭐</span>
+                <p><strong>KONAČNO rešenje:</strong> Dupli poeni!</p>
+            </div>
+        `;
+    }
 });
 
 // ==========================================

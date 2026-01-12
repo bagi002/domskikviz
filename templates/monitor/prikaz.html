@@ -138,8 +138,19 @@
                     <tbody id="bodovi-tbody"></tbody>
                 </table>
             </div>
+            
+            <!-- Pravila prikaz -->
+            <div id="pravila-prikaz" class="game-content hidden">
+                <h1 class="pravila-naslov" id="pravila-naslov">📜 PRAVILA IGRE</h1>
+                <div class="pravila-content" id="pravila-tekst"></div>
+            </div>
         </div>
     </div>
+    
+    <!-- Fullscreen dugme -->
+    <button class="fullscreen-btn" onclick="toggleFullscreen()" title="Fullscreen">
+        <span id="fullscreen-icon">⛶</span>
+    </button>
     
     <script>
         let kvizId = {% if kviz %}{{ kviz.id }}{% else %}null{% endif %};

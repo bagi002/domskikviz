@@ -373,6 +373,11 @@
     color: white;
 }
 
+.btn-warning {
+    background: rgba(255, 152, 0, 0.2);
+    color: #FF9800;
+}
+
 .btn-info {
     background: rgba(33, 150, 243, 0.2);
     color: #2196F3;
@@ -491,6 +496,22 @@
 .odgovor-btn.correct {
     background: rgba(76, 175, 80, 0.3);
     border-color: #4CAF50;
+}
+
+/* Tačan odgovor marker */
+.odgovor-btn.tacan-odgovor {
+    border-color: rgba(76, 175, 80, 0.5);
+    background: rgba(76, 175, 80, 0.1);
+}
+
+.tacan-marker {
+    color: #4CAF50;
+    font-weight: bold;
+    font-size: 12px;
+    margin-left: 10px;
+    background: rgba(76, 175, 80, 0.2);
+    padding: 2px 8px;
+    border-radius: 4px;
 }
 
 /* Control Buttons */
