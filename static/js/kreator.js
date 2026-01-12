@@ -2,123 +2,182 @@
 
 let igreData = [];
 let igraCounter = 0;
+let pitanjeCounters = {};
+
+function updateEmptyState() {
+    const container = document.getElementById('igre-container');
+    const emptyState = document.getElementById('empty-state');
+    
+    if (container.children.length === 0) {
+        emptyState.classList.remove('hidden');
+    } else {
+        emptyState.classList.add('hidden');
+    }
+}
 
 function dodajIgru(tip) {
     igraCounter++;
     const igraId = `igra-${igraCounter}`;
+    pitanjeCounters[igraId] = 0;
+    
+    const tipLabel = tip === 'ko_zna_zna' ? 'Ko Zna Zna' : 'Asocijacije';
+    const tipIcon = tip === 'ko_zna_zna' ? '❓' : '🔗';
+    const badgeClass = tip === 'ko_zna_zna' ? '' : 'asocijacije';
     
     const igraHTML = `
-        <div class="igra-item-edit" id="${igraId}" data-tip="${tip}">
-            <h3>
-                <span>${tip === 'ko_zna_zna' ? 'Ko Zna Zna' : 'Asocijacije'} #${igraCounter}</span>
-                <button class="btn-remove" onclick="ukloniIgru('${igraId}')">Ukloni</button>
-            </h3>
-            
-            <div class="form-group">
-                <label>Naziv Runde/Igre:</label>
-                <input type="text" class="naziv-runde" placeholder="npr. Istorija, Sport, Muzika..." required>
+        <div class="igra-item" id="${igraId}" data-tip="${tip}">
+            <div class="igra-header">
+                <div class="igra-header-left">
+                    <span class="igra-type-badge ${badgeClass}">${tipIcon} ${tipLabel}</span>
+                    <span class="igra-number">Igra #${igraCounter}</span>
+                </div>
+                <div class="igra-header-actions">
+                    <button class="btn-icon danger" onclick="ukloniIgru('${igraId}')" title="Ukloni igru">
+                        🗑️
+                    </button>
+                </div>
             </div>
             
-            ${tip === 'ko_zna_zna' ? kreirajKoZnaZnaFormu(igraId) : kreirajAsocijacijeFormu(igraId)}
+            <div class="igra-body">
+                <div class="input-group">
+                    <label>Naziv Runde</label>
+                    <input type="text" class="naziv-runde" placeholder="npr. Istorija, Sport, Muzika..." required>
+                </div>
+                
+                ${tip === 'ko_zna_zna' ? kreirajKoZnaZnaFormu(igraId) : kreirajAsocijacijeFormu(igraId)}
+            </div>
         </div>
     `;
     
     document.getElementById('igre-container').insertAdjacentHTML('beforeend', igraHTML);
+    updateEmptyState();
 }
 
 function kreirajKoZnaZnaFormu(igraId) {
     return `
-        <div class="pitanja-container" id="${igraId}-pitanja">
-            <h4>Pitanja</h4>
-            <button type="button" class="btn-add-small" onclick="dodajPitanje('${igraId}')">+ Dodaj Pitanje</button>
+        <div class="pitanja-section">
+            <div class="pitanja-header">
+                <h4>📋 Pitanja <span class="pitanja-count" id="${igraId}-count">0</span></h4>
+            </div>
+            <div class="pitanja-lista" id="${igraId}-pitanja"></div>
+            <button type="button" class="btn-add-pitanje" onclick="dodajPitanje('${igraId}')">
+                <span>+</span> Dodaj Pitanje
+            </button>
         </div>
     `;
 }
 
 function dodajPitanje(igraId) {
-    const pitanjeId = `${igraId}-pitanje-${Date.now()}`;
+    pitanjeCounters[igraId]++;
+    const pitanjeNum = pitanjeCounters[igraId];
+    const pitanjeId = `${igraId}-pitanje-${pitanjeNum}`;
     
     const pitanjeHTML = `
         <div class="pitanje-item" id="${pitanjeId}">
-            <div class="form-group">
-                <label>Tekst Pitanja:</label>
-                <input type="text" class="pitanje-tekst" placeholder="Unesite pitanje..." required>
+            <div class="pitanje-header">
+                <span class="pitanje-number">Pitanje ${pitanjeNum}</span>
+                <button class="btn-icon danger" onclick="ukloniPitanje('${igraId}', '${pitanjeId}')" title="Ukloni">🗑️</button>
             </div>
             
-            <div class="form-group">
-                <label>Odgovori (označite tačan):</label>
-                <div class="odgovori-grid">
-                    <div class="odgovor-input">
-                        <input type="radio" name="${pitanjeId}-tacan" value="0" required>
-                        <input type="text" class="odgovor-tekst" placeholder="Odgovor 1" required>
-                    </div>
-                    <div class="odgovor-input">
-                        <input type="radio" name="${pitanjeId}-tacan" value="1" required>
-                        <input type="text" class="odgovor-tekst" placeholder="Odgovor 2" required>
-                    </div>
-                    <div class="odgovor-input">
-                        <input type="radio" name="${pitanjeId}-tacan" value="2" required>
-                        <input type="text" class="odgovor-tekst" placeholder="Odgovor 3" required>
-                    </div>
-                    <div class="odgovor-input">
-                        <input type="radio" name="${pitanjeId}-tacan" value="3" required>
-                        <input type="text" class="odgovor-tekst" placeholder="Odgovor 4" required>
-                    </div>
+            <div class="input-group">
+                <input type="text" class="pitanje-tekst" placeholder="Unesite tekst pitanja..." required>
+            </div>
+            
+            <div class="odgovori-grid">
+                <div class="odgovor-item">
+                    <input type="radio" name="${pitanjeId}-tacan" value="0" required>
+                    <input type="text" class="odgovor-tekst" placeholder="Odgovor 1" required>
+                </div>
+                <div class="odgovor-item">
+                    <input type="radio" name="${pitanjeId}-tacan" value="1">
+                    <input type="text" class="odgovor-tekst" placeholder="Odgovor 2" required>
+                </div>
+                <div class="odgovor-item">
+                    <input type="radio" name="${pitanjeId}-tacan" value="2">
+                    <input type="text" class="odgovor-tekst" placeholder="Odgovor 3" required>
+                </div>
+                <div class="odgovor-item">
+                    <input type="radio" name="${pitanjeId}-tacan" value="3">
+                    <input type="text" class="odgovor-tekst" placeholder="Odgovor 4" required>
                 </div>
             </div>
-            <button type="button" class="btn-remove" onclick="ukloniPitanje('${pitanjeId}')">Ukloni Pitanje</button>
         </div>
     `;
     
     document.getElementById(`${igraId}-pitanja`).insertAdjacentHTML('beforeend', pitanjeHTML);
+    updatePitanjaCount(igraId);
 }
 
-function ukloniPitanje(pitanjeId) {
+function ukloniPitanje(igraId, pitanjeId) {
     document.getElementById(pitanjeId).remove();
+    updatePitanjaCount(igraId);
+}
+
+function updatePitanjaCount(igraId) {
+    const count = document.querySelectorAll(`#${igraId}-pitanja .pitanje-item`).length;
+    document.getElementById(`${igraId}-count`).textContent = count;
 }
 
 function kreirajAsocijacijeFormu(igraId) {
-    const polja = ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4', 'D1', 'D2', 'D3', 'D4'];
+    const kolone = ['A', 'B', 'C', 'D'];
     
-    let poljaHTML = '<h4>Polja (16 polja)</h4>';
-    polja.forEach(polje => {
-        poljaHTML += `
-            <div class="form-group">
-                <label>${polje}:</label>
-                <input type="text" class="polje-input" data-polje="${polje}" placeholder="Tekst za ${polje}" required>
-            </div>
-        `;
+    let gridHTML = '<div class="asocijacije-grid">';
+    
+    // Headers
+    kolone.forEach(kol => {
+        gridHTML += `<div class="kolona-header">Kolona ${kol}</div>`;
     });
     
-    poljaHTML += `
-        <h4>Rešenja Kolona</h4>
-        <div class="form-group">
-            <label>Kolona A:</label>
-            <input type="text" class="kolona-input" data-kolona="A" placeholder="Rešenje za kolonu A" required>
-        </div>
-        <div class="form-group">
-            <label>Kolona B:</label>
-            <input type="text" class="kolona-input" data-kolona="B" placeholder="Rešenje za kolonu B" required>
-        </div>
-        <div class="form-group">
-            <label>Kolona C:</label>
-            <input type="text" class="kolona-input" data-kolona="C" placeholder="Rešenje za kolonu C" required>
-        </div>
-        <div class="form-group">
-            <label>Kolona D:</label>
-            <input type="text" class="kolona-input" data-kolona="D" placeholder="Rešenje za kolonu D" required>
-        </div>
-        <div class="form-group">
-            <label>Konačno Rešenje:</label>
-            <input type="text" class="konacno-input" placeholder="Konačno rešenje za sve 4 kolone" required>
+    // Polja
+    for (let i = 1; i <= 4; i++) {
+        kolone.forEach(kol => {
+            const polje = `${kol}${i}`;
+            gridHTML += `
+                <div class="input-group">
+                    <input type="text" class="polje-input" data-polje="${polje}" placeholder="${polje}" required>
+                </div>
+            `;
+        });
+    }
+    
+    gridHTML += '</div>';
+    
+    // Rešenja
+    gridHTML += `
+        <div class="resenja-section">
+            <div class="input-group">
+                <label>Rešenje A</label>
+                <input type="text" class="kolona-input" data-kolona="A" placeholder="Rešenje za kolonu A" required>
+            </div>
+            <div class="input-group">
+                <label>Rešenje B</label>
+                <input type="text" class="kolona-input" data-kolona="B" placeholder="Rešenje za kolonu B" required>
+            </div>
+            <div class="input-group">
+                <label>Rešenje C</label>
+                <input type="text" class="kolona-input" data-kolona="C" placeholder="Rešenje za kolonu C" required>
+            </div>
+            <div class="input-group">
+                <label>Rešenje D</label>
+                <input type="text" class="kolona-input" data-kolona="D" placeholder="Rešenje za kolonu D" required>
+            </div>
+            <div class="konacno-resenje">
+                <div class="input-group">
+                    <label>⭐ Konačno Rešenje</label>
+                    <input type="text" class="konacno-input" placeholder="Konačno rešenje koje povezuje sve kolone" required>
+                </div>
+            </div>
         </div>
     `;
     
-    return poljaHTML;
+    return gridHTML;
 }
 
 function ukloniIgru(igraId) {
-    document.getElementById(igraId).remove();
+    if (confirm('Da li ste sigurni da želite ukloniti ovu igru?')) {
+        document.getElementById(igraId).remove();
+        updateEmptyState();
+    }
 }
 
 function sacuvajKviz() {
@@ -129,7 +188,7 @@ function sacuvajKviz() {
         return;
     }
     
-    const igreElements = document.querySelectorAll('.igra-item-edit');
+    const igreElements = document.querySelectorAll('.igra-item');
     
     if (igreElements.length === 0) {
         alert('Dodajte barem jednu igru!');
@@ -191,30 +250,40 @@ function sacuvajKviz() {
             const konacnoInput = igraEl.querySelector('.konacno-input');
             
             const polja = {};
+            let poljaValid = true;
+            
             poljaInputs.forEach(input => {
                 const poljeId = input.dataset.polje;
                 const vrednost = input.value.trim();
                 
                 if (!vrednost) {
                     alert(`Popunite polje ${poljeId}!`);
+                    poljaValid = false;
                     return;
                 }
                 
                 polja[poljeId] = vrednost;
             });
             
+            if (!poljaValid) return;
+            
             const kolone = {};
+            let koloneValid = true;
+            
             koloneInputs.forEach(input => {
                 const kolonaId = input.dataset.kolona;
                 const vrednost = input.value.trim();
                 
                 if (!vrednost) {
                     alert(`Popunite rešenje za kolonu ${kolonaId}!`);
+                    koloneValid = false;
                     return;
                 }
                 
                 kolone[kolonaId] = vrednost;
             });
+            
+            if (!koloneValid) return;
             
             const konacno = konacnoInput.value.trim();
             

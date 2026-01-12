@@ -3,37 +3,101 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kreiraj Kviz</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/kreator.css') }}">
+    <title>Kreiraj Kviz - Domski Kviz</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/kreator-form.css') }}">
 </head>
 <body>
-    <div class="container">
-        <h1>Kreiraj Novi Kviz</h1>
-        
-        <div id="kreator-form">
-            <div class="form-group">
-                <label for="naziv_kviza">Naziv Kviza:</label>
-                <input type="text" id="naziv_kviza" placeholder="Unesite naziv kviza" required>
+    <div class="kreator-page">
+        <!-- Header -->
+        <header class="kreator-header">
+            <div class="header-left">
+                <a href="{{ url_for('kreator_dashboard') }}" class="back-link">
+                    <span>←</span> Nazad
+                </a>
+                <h1>
+                    <span class="header-icon">✨</span>
+                    Kreiraj Novi Kviz
+                </h1>
             </div>
-            
-            <h2>Igre</h2>
-            <div id="igre-container"></div>
-            
-            <div class="btn-group">
-                <button onclick="dodajIgru('ko_zna_zna')" class="btn btn-primary">➕ Dodaj Ko Zna Zna</button>
-                <button onclick="dodajIgru('asocijacije')" class="btn btn-secondary">➕ Dodaj Asocijacije</button>
+            <div class="header-right">
+                <button onclick="sacuvajKviz()" class="btn btn-primary btn-lg">
+                    <span>💾</span> Sačuvaj Kviz
+                </button>
             </div>
-            
-            <hr>
-            
-            <div class="btn-group">
-                <button onclick="sacuvajKviz()" class="btn btn-success">💾 Sačuvaj Kviz</button>
-                <a href="{{ url_for('kreator_dashboard') }}" class="btn btn-link">Otkaži</a>
-            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="kreator-main">
+            <!-- Kviz Info Card -->
+            <section class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">📝</div>
+                    <div class="section-info">
+                        <h2>Osnovne Informacije</h2>
+                        <p>Unesite naziv vašeg kviza</p>
+                    </div>
+                </div>
+                <div class="section-content">
+                    <div class="input-group">
+                        <label for="naziv_kviza">Naziv Kviza</label>
+                        <input type="text" id="naziv_kviza" placeholder="npr. Novogodišnji Kviz 2026" required>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Igre Section -->
+            <section class="form-section">
+                <div class="section-header">
+                    <div class="section-icon">🎮</div>
+                    <div class="section-info">
+                        <h2>Igre</h2>
+                        <p>Dodajte igre u vaš kviz</p>
+                    </div>
+                </div>
+                
+                <div class="section-content">
+                    <!-- Igre Container -->
+                    <div id="igre-container"></div>
+                    
+                    <!-- Empty State -->
+                    <div id="empty-state" class="empty-state">
+                        <div class="empty-icon">🎯</div>
+                        <h3>Nema dodanih igara</h3>
+                        <p>Kliknite na dugme ispod da dodate prvu igru</p>
+                    </div>
+                    
+                    <!-- Add Game Buttons -->
+                    <div class="add-game-section">
+                        <button onclick="dodajIgru('ko_zna_zna')" class="add-game-btn">
+                            <div class="game-btn-icon">❓</div>
+                            <div class="game-btn-info">
+                                <span class="game-btn-title">Ko Zna Zna</span>
+                                <span class="game-btn-desc">Kviz sa višestrukim izborom</span>
+                            </div>
+                            <span class="game-btn-add">+</span>
+                        </button>
+                        
+                        <button onclick="dodajIgru('asocijacije')" class="add-game-btn">
+                            <div class="game-btn-icon">🔗</div>
+                            <div class="game-btn-info">
+                                <span class="game-btn-title">Asocijacije</span>
+                                <span class="game-btn-desc">4 kolone, konačno rešenje</span>
+                            </div>
+                            <span class="game-btn-add">+</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Action Bar (Mobile) -->
+        <div class="bottom-actions">
+            <a href="{{ url_for('kreator_dashboard') }}" class="btn btn-secondary">Otkaži</a>
+            <button onclick="sacuvajKviz()" class="btn btn-primary">💾 Sačuvaj</button>
         </div>
     </div>
-    
+
     <script src="{{ url_for('static', filename='js/kreator.js') }}"></script>
 </body>
 </html>
