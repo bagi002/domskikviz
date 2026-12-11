@@ -316,10 +316,10 @@ function sacuvajKviz() {
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            alert('Kviz uspešno kreiran!');
             window.location.href = '/kreator/dashboard';
         } else {
-            alert('Greška pri kreiranju kviza!');
+            const greske = data.greske || ['Greška pri kreiranju kviza!'];
+            alert('Kviz nije sačuvan:\n\n• ' + greske.join('\n• '));
         }
     })
     .catch(error => {

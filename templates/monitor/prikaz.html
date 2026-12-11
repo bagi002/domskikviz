@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/monitor.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;900&family=Russo+One&display=swap" rel="stylesheet">
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="{{ url_for('static', filename='js/vendor/socket.io.min.js') }}"></script>
 </head>
 <body class="monitor-view">
     <div class="monitor-container">
@@ -39,6 +39,7 @@
                     <span class="logo-kviz">KVIZ</span>
                 </h1>
                 <div class="logo-tagline">Testiraj svoje znanje!</div>
+                <div id="izbor-kviza" class="izbor-kviza"></div>
             </div>
         </div>
         
@@ -53,7 +54,7 @@
                 </div>
                 <div class="cekanje-poruka" id="cekanje-poruka">
                     <div class="spinner"></div>
-                    <span>Čekanje da voditelj pokrene igru...</span>
+                    <span id="cekanje-tekst">Čekanje da voditelj pokrene igru...</span>
                 </div>
             </div>
         </div>
@@ -79,19 +80,19 @@
                     <div class="asocijacije-gornji-red">
                         <!-- Kolona A - gore levo -->
                         <div class="kolona kolona-a">
-                            <div class="polje" data-polje="A1" id="polje-A1">?</div>
-                            <div class="polje" data-polje="A2" id="polje-A2">?</div>
-                            <div class="polje" data-polje="A3" id="polje-A3">?</div>
-                            <div class="polje" data-polje="A4" id="polje-A4">?</div>
+                            <div class="polje" data-polje="A1" id="polje-A1">A1</div>
+                            <div class="polje" data-polje="A2" id="polje-A2">A2</div>
+                            <div class="polje" data-polje="A3" id="polje-A3">A3</div>
+                            <div class="polje" data-polje="A4" id="polje-A4">A4</div>
                             <div class="kolona-resenje" id="resenje-A">A</div>
                         </div>
                         
                         <!-- Kolona B - gore desno -->
                         <div class="kolona kolona-b">
-                            <div class="polje" data-polje="B1" id="polje-B1">?</div>
-                            <div class="polje" data-polje="B2" id="polje-B2">?</div>
-                            <div class="polje" data-polje="B3" id="polje-B3">?</div>
-                            <div class="polje" data-polje="B4" id="polje-B4">?</div>
+                            <div class="polje" data-polje="B1" id="polje-B1">B1</div>
+                            <div class="polje" data-polje="B2" id="polje-B2">B2</div>
+                            <div class="polje" data-polje="B3" id="polje-B3">B3</div>
+                            <div class="polje" data-polje="B4" id="polje-B4">B4</div>
                             <div class="kolona-resenje" id="resenje-B">B</div>
                         </div>
                     </div>
@@ -106,19 +107,19 @@
                         <!-- Kolona C - dole levo -->
                         <div class="kolona kolona-c">
                             <div class="kolona-resenje" id="resenje-C">C</div>
-                            <div class="polje" data-polje="C1" id="polje-C1">?</div>
-                            <div class="polje" data-polje="C2" id="polje-C2">?</div>
-                            <div class="polje" data-polje="C3" id="polje-C3">?</div>
-                            <div class="polje" data-polje="C4" id="polje-C4">?</div>
+                            <div class="polje" data-polje="C1" id="polje-C1">C1</div>
+                            <div class="polje" data-polje="C2" id="polje-C2">C2</div>
+                            <div class="polje" data-polje="C3" id="polje-C3">C3</div>
+                            <div class="polje" data-polje="C4" id="polje-C4">C4</div>
                         </div>
                         
                         <!-- Kolona D - dole desno -->
                         <div class="kolona kolona-d">
                             <div class="kolona-resenje" id="resenje-D">D</div>
-                            <div class="polje" data-polje="D1" id="polje-D1">?</div>
-                            <div class="polje" data-polje="D2" id="polje-D2">?</div>
-                            <div class="polje" data-polje="D3" id="polje-D3">?</div>
-                            <div class="polje" data-polje="D4" id="polje-D4">?</div>
+                            <div class="polje" data-polje="D1" id="polje-D1">D1</div>
+                            <div class="polje" data-polje="D2" id="polje-D2">D2</div>
+                            <div class="polje" data-polje="D3" id="polje-D3">D3</div>
+                            <div class="polje" data-polje="D4" id="polje-D4">D4</div>
                         </div>
                     </div>
                 </div>
@@ -147,14 +148,17 @@
         </div>
     </div>
     
+    <div id="veza-status" class="veza-status-monitor hidden" role="status">⚠️ Veza sa serverom je prekinuta — ponovno povezivanje…</div>
+
     <!-- Fullscreen dugme -->
     <button class="fullscreen-btn" onclick="toggleFullscreen()" title="Fullscreen">
         <span id="fullscreen-icon">⛶</span>
     </button>
     
     <script>
-        let kvizId = {% if kviz %}{{ kviz.id }}{% else %}null{% endif %};
-        let kvizNaziv = {% if kviz %}"{{ kviz.naziv }}"{% else %}null{% endif %};
+        const kvizId = {{ (kviz.id if kviz else none) | tojson }};
+        let kvizNaziv = {{ (kviz.naziv if kviz else none) | tojson }};
+        const monitorFiksiran = {{ fiksiran | tojson }};
     </script>
     <script src="{{ url_for('static', filename='js/monitor.js') }}"></script>
 </body>

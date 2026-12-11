@@ -1,4 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import event, text
 from datetime import datetime
 import bcrypt
 import json
@@ -84,7 +85,31 @@ class AkcijaIgre(db.Model):
     poeni_dobijeni = db.Column(db.Integer, default=0)
 
 
+# Indeksi za česte upite. `create_all()` ne dodaje indekse postojećim tabelama,
+# pa ih kreiramo idempotentno i za bazu nastalu pre ove verzije.
+INDEKSI = (
+    'CREATE INDEX IF NOT EXISTS ix_kvizovi_kreator_aktivan ON kvizovi (kreator_id, aktivan)',
+    'CREATE INDEX IF NOT EXISTS ix_kvizovi_aktivan ON kvizovi (aktivan)',
+    'CREATE INDEX IF NOT EXISTS ix_igre_kviz_redosled ON igre (kviz_id, redosled)',
+    'CREATE INDEX IF NOT EXISTS ix_igraci_kviz_ime ON igraci (kviz_id, korisnicko_ime)',
+    'CREATE INDEX IF NOT EXISTS ix_akcije_igra ON akcije_igre (igra_id)',
+    'CREATE INDEX IF NOT EXISTS ix_akcije_igrac ON akcije_igre (igrac_id)',
+)
+
+
+def _ukljuci_strane_kljuceve(dbapi_connection, _record):
+    cursor = dbapi_connection.cursor()
+    cursor.execute('PRAGMA foreign_keys=ON')
+    cursor.close()
+
+
 def init_db(app):
     db.init_app(app)
     with app.app_context():
+        event.listen(db.engine, 'connect', _ukljuci_strane_kljuceve)
+        # Veza je možda već otvorena pre registracije listenera.
+        db.engine.dispose()
         db.create_all()
+        with db.engine.begin() as conn:
+            for sql in INDEKSI:
+                conn.execute(text(sql))

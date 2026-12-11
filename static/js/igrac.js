@@ -1,421 +1,368 @@
-// Igrač JavaScript - Interfejs za igru
+// ==========================================
+// IGRAČ - mobilni interfejs
+// Server je izvor stanja: svaka akcija čeka ACK, a faza dolazi iz događaja.
+// ==========================================
 
 const socket = io();
 
+let trenutnaIgraId = null;
+let trenutniTip = null;
+let trenutnoPitanje = null;
 let izabranaKolona = null;
 let glasaoZaPolje = null;
-let trenutnaIgraId = null;
+let konacnoReseno = false;
+const otvorenaPolja = new Set();
+const reseneKolone = new Set();
 
-// Praćenje stanja asocijacija
-let otvorenaPoljaSet = new Set();
-let pogodjenjeKoloneSet = new Set();
+const $ = (id) => document.getElementById(id);
 
-// Konektuj se na WebSocket
-socket.on('connect', () => {
-    console.log('Povezan na WebSocket');
-    socket.emit('join_kviz', { kviz_id: kvizId });
-});
+// ---------- Pomoćne ----------
 
-// ========== AŽURIRANJE POENA ==========
-
-// Funkcija za ažuriranje prikaza poena
-function azurirajPoene(noviPoeni) {
-    const poeniElement = document.getElementById('poeni');
-    if (poeniElement && noviPoeni !== undefined) {
-        poeniElement.textContent = noviPoeni;
-        // Animacija za promenu poena
-        poeniElement.style.transform = 'scale(1.3)';
-        poeniElement.style.color = '#4ade80';
-        setTimeout(() => {
-            poeniElement.style.transform = 'scale(1)';
-            poeniElement.style.color = '';
-        }, 300);
-    }
+function posalji(dogadjaj, podaci, timeoutMs = 6000) {
+    return new Promise((resolve, reject) => {
+        if (!socket.connected) {
+            reject(new Error('Nema veze sa serverom. Sačekaj ponovno povezivanje.'));
+            return;
+        }
+        socket.timeout(timeoutMs).emit(dogadjaj, podaci, (err, res) => {
+            if (err) reject(new Error('Server nije potvrdio prijem. Proveri vezu i pokušaj ponovo.'));
+            else if (res && res.ok) resolve(res);
+            else reject(new Error((res && res.greska) || 'Akcija nije prihvaćena.'));
+        });
+    });
 }
 
-// Ažuriranje poena iz bodovne tabele
-socket.on('bodovna_tabela', (data) => {
-    const mojIgrac = data.igraci.find(i => i.id === igracId);
-    if (mojIgrac) {
-        azurirajPoene(mojIgrac.poeni);
+function status(elementId, tekst, tip = '') {
+    const el = $(elementId);
+    if (!el) return;
+    if (!tekst) {
+        el.textContent = '';
+        el.className = el.dataset.base || el.className.split(' ')[0];
+        el.classList.add('hidden');
+        return;
     }
+    el.dataset.base = el.dataset.base || el.className.split(' ')[0];
+    el.textContent = tekst;
+    el.className = `${el.dataset.base} ${tip}`.trim();
+}
+
+function prikaziSekciju(naziv) {
+    $('status-poruka').classList.toggle('hidden', naziv !== 'cekanje');
+    $('ko-zna-zna-ui').classList.toggle('hidden', naziv !== 'ko_zna_zna');
+    $('asocijacije-ui').classList.toggle('hidden', naziv !== 'asocijacije');
+}
+
+function cekanje(tekst, ikona = '⏳') {
+    $('status-ikona').textContent = ikona;
+    $('status-tekst').textContent = tekst;
+    prikaziSekciju('cekanje');
+}
+
+function azurirajPoene(noviPoeni) {
+    const el = $('poeni');
+    if (!el || noviPoeni === undefined || noviPoeni === null) return;
+    if (el.textContent === String(noviPoeni)) return;
+    el.textContent = noviPoeni;
+    el.classList.remove('poeni-promena');
+    void el.offsetWidth;
+    el.classList.add('poeni-promena');
+}
+
+function postaviVezu(stanje, tekst) {
+    const el = $('veza-status');
+    el.className = `veza-status ${stanje}`;
+    el.textContent = tekst;
+}
+
+// ---------- Veza ----------
+
+socket.on('connect', () => {
+    postaviVezu('ok', 'Povezan');
+    posalji('join_kviz', { kviz_id: kvizId, uloga: 'igrac' })
+        .then((res) => {
+            if (!res.aktivan) cekanje('Kviz je pauziran. Sačekaj da voditelj nastavi.', '⏸️');
+        })
+        .catch((e) => postaviVezu('greska', e.message));
 });
 
-// ========== KVIZ POKRENUT ==========
+socket.on('disconnect', () => postaviVezu('prekid', 'Veza prekinuta — ponovno povezivanje…'));
+socket.io.on('reconnect_attempt', () => postaviVezu('prekid', 'Ponovno povezivanje…'));
+
+socket.on('sesija_nevazeca', () => {
+    window.location.href = '/igrac/login?poruka=' + encodeURIComponent('Sesija je istekla. Prijavi se ponovo.');
+});
+
+socket.on('moji_poeni', (data) => azurirajPoene(data.poeni));
+
+socket.on('bodovna_tabela', (data) => {
+    const ja = (data.igraci || []).find((i) => i.id === igracId);
+    if (ja) azurirajPoene(ja.poeni);
+});
+
+// ---------- Životni ciklus kviza ----------
 
 socket.on('kviz_pokrenut', (data) => {
-    const statusPoruka = document.getElementById('status-poruka');
-    statusPoruka.innerHTML = '<div class="status-icon">✅</div><p class="status-text">Kviz je pokrenut! Čekanje na početak igre...</p>';
+    if (data.kviz_id !== kvizId) return;
+    cekanje('Kviz je pokrenut! Čekaj da voditelj pokrene igru…', '✅');
+    // Ponovni join vraća trenutnu rundu ako je bila u toku pre pauze.
+    socket.emit('join_kviz', { kviz_id: kvizId, uloga: 'igrac' });
 });
 
-// ========== IGRA POKRENUTA ==========
+socket.on('kviz_zaustavljen', () => {
+    cekanje('Kviz je pauziran. Sačekaj da voditelj nastavi.', '⏸️');
+});
+
+socket.on('kviz_restartovan', () => {
+    cekanje('Kviz je resetovan. Prijavi se ponovo…', '🔄');
+    setTimeout(() => {
+        window.location.href = `/igrac/login?kviz=${kvizId}`;
+    }, 2500);
+});
 
 socket.on('igra_pokrenuta', (data) => {
     trenutnaIgraId = data.igra_id;
-    
-    document.getElementById('status-poruka').classList.add('hidden');
-    document.getElementById('ko-zna-zna-ui').classList.add('hidden');
-    document.getElementById('asocijacije-ui').classList.add('hidden');
-    
+    trenutniTip = data.tip_igre;
+    $('runda-naziv').textContent = data.naziv_runde || '';
+
     if (data.tip_igre === 'ko_zna_zna') {
-        document.getElementById('ko-zna-zna-ui').classList.remove('hidden');
-        document.getElementById('pitanje-prikaz').innerHTML = '<p>Čekanje na pitanje...</p>';
+        trenutnoPitanje = null;
+        $('pitanje-tekst').textContent = 'Čekaj pitanje…';
+        $('odgovori-btn').classList.add('hidden');
+        status('odgovor-status', '');
+        prikaziSekciju('ko_zna_zna');
     } else if (data.tip_igre === 'asocijacije') {
-        document.getElementById('asocijacije-ui').classList.remove('hidden');
-        // Resetuj setove za novu igru asocijacija
-        otvorenaPoljaSet.clear();
-        pogodjenjeKoloneSet.clear();
+        otvorenaPolja.clear();
+        reseneKolone.clear();
+        konacnoReseno = false;
+        glasaoZaPolje = null;
+        izabranaKolona = null;
+        $('glasanje-ui').classList.add('hidden');
+        $('pogodjanje-ui').classList.add('hidden');
+        status('asoc-faza', 'Čekaj da voditelj otvori glasanje…', 'waiting');
+        osveziPolja();
+        osveziKolone();
+        prikaziSekciju('asocijacije');
     }
 });
 
-// ========== KO ZNA ZNA ==========
-
-socket.on('ko_zna_zna_pitanje', (data) => {
-    document.getElementById('pitanje-prikaz').innerHTML = `<p>${data.tekst}</p>`;
-    
-    const btn = document.getElementById('odgovori-btn');
-    btn.classList.add('hidden');
-    btn.disabled = false;
-    
-    const statusDiv = document.getElementById('odgovor-status');
-    statusDiv.textContent = '';
-    statusDiv.className = 'odgovor-status hidden';
+socket.on('igra_zaustavljena', () => {
+    trenutnaIgraId = null;
+    trenutniTip = null;
+    cekanje('Runda je završena. Čekaj sledeću igru…', '🏁');
 });
 
-socket.on('ko_zna_zna_odgovor', (data) => {
-    // Odgovori se prikazuju na monitoru, igrač samo čeka
+// ---------- Ko Zna Zna ----------
+
+socket.on('ko_zna_zna_pitanje', (data) => {
+    trenutnoPitanje = data.pitanje_index;
+    $('pitanje-tekst').textContent = data.tekst;
+    const btn = $('odgovori-btn');
+    btn.classList.add('hidden');
+    btn.disabled = false;
+    status('odgovor-status', 'Pročitaj pitanje. Dugme se pojavljuje kad voditelj pritisne START.', 'waiting');
 });
 
 socket.on('ko_zna_zna_start', () => {
-    const btn = document.getElementById('odgovori-btn');
+    const btn = $('odgovori-btn');
     btn.disabled = false;
     btn.classList.remove('hidden');
+    status('odgovor-status', '');
+    btn.focus();
+});
+
+socket.on('odgovor_primljen', (data) => {
+    $('odgovori-btn').classList.add('hidden');
+    status('odgovor-status', `✓ Prijavljen si — ${data.redosled}. u redu.`, 'waiting');
 });
 
 function odgovori() {
-    const btn = document.getElementById('odgovori-btn');
+    const btn = $('odgovori-btn');
+    if (btn.disabled) return;
     btn.disabled = true;
-    btn.classList.add('hidden');
-    
-    socket.emit('igrac_odgovorio', {
-        igrac_id: igracId,
-        igra_id: trenutnaIgraId
-    });
-    
-    const statusDiv = document.getElementById('odgovor-status');
-    statusDiv.textContent = '⏳ Odgovor poslat! Čekanje...';
-    statusDiv.className = 'odgovor-status waiting';
-    statusDiv.classList.remove('hidden');
+    status('odgovor-status', '⏳ Šaljem…', 'waiting');
+    posalji('igrac_odgovorio', { igra_id: trenutnaIgraId, pitanje_index: trenutnoPitanje })
+        .then((res) => {
+            btn.classList.add('hidden');
+            status('odgovor-status', `✓ Primljeno! Ti si ${res.redosled}. u redu.`, 'waiting');
+        })
+        .catch((e) => {
+            btn.disabled = false;
+            status('odgovor-status', e.message, 'error');
+        });
 }
 
 socket.on('validacija_odgovora', (data) => {
-    // Ažuriraj poene za sve igrače koji su dobili validaciju
-    if (data.igrac_id === igracId && data.ukupno_poena !== undefined) {
-        azurirajPoene(data.ukupno_poena);
-    }
-    
+    if (data.pitanje_zavrseno) $('odgovori-btn').classList.add('hidden');
+
     if (data.igrac_id === igracId) {
-        const statusDiv = document.getElementById('odgovor-status');
-        statusDiv.classList.remove('hidden');
-        
-        if (data.tacan) {
-            statusDiv.textContent = `✓ Tačno! +${data.poeni} poena`;
-            statusDiv.className = 'odgovor-status success';
-        } else {
-            statusDiv.textContent = `✗ Netačno! ${data.poeni} poena`;
-            statusDiv.className = 'odgovor-status error';
-        }
+        azurirajPoene(data.ukupno_poena);
+        if (data.tacan) status('odgovor-status', `✓ Tačno! +${data.poeni} poena`, 'success');
+        else status('odgovor-status', `✗ Netačno! ${data.poeni} poena`, 'error');
+    } else if (data.sledeci_igrac && data.sledeci_igrac.igrac_id === igracId) {
+        status('odgovor-status', '🎤 Ti si na redu! Odgovori naglas.', 'success');
+    } else if (data.tacan) {
+        status('odgovor-status', `Pitanje je završeno — ${data.ime} je odgovorio tačno.`, '');
     }
-    
-    // Ažuriraj poene
-    document.getElementById('poeni').textContent = data.novi_poeni || document.getElementById('poeni').textContent;
 });
 
-// ========== KVIZ ZAUSTAVLJEN/RESTARTOVAN ==========
-
-socket.on('kviz_zaustavljen', (data) => {
-    console.log('IGRAČ: Kviz zaustavljen', data);
-    document.body.innerHTML = `
-        <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0f172a; color: white; text-align: center; padding: 2rem;">
-            <div>
-                <div style="font-size: 4rem; margin-bottom: 1rem;">⏸️</div>
-                <h1 style="margin-bottom: 0.5rem;">Kviz je zaustavljen</h1>
-                <p style="color: #94a3b8;">Hvala na učešću!</p>
-            </div>
-        </div>
-    `;
+socket.on('pitanje_zatvoreno', (data) => {
+    $('odgovori-btn').classList.add('hidden');
+    status('odgovor-status', `Pitanje je zatvoreno. Tačan odgovor: ${data.odgovor_tekst}`, '');
 });
 
-socket.on('kviz_restartovan', (data) => {
-    console.log('IGRAČ: Kviz restartovan', data);
-    alert('Kviz je restartovan. Molimo prijavite se ponovo.');
-    window.location.href = '/igrac/login';
-});
+// ---------- Asocijacije ----------
 
-// ========== ASOCIJACIJE ==========
-
-socket.on('asocijacije_glasanje_start', () => {
-    document.getElementById('glasanje-ui').classList.remove('hidden');
-    document.getElementById('pogodjanje-ui').classList.add('hidden');
-    glasaoZaPolje = null;
-    
-    // Resetuj dugmad ali sačuvaj otvorena polja i pogođene kolone
-    document.querySelectorAll('.polje-btn').forEach(btn => {
-        btn.classList.remove('selected');
-        const polje = btn.getAttribute('data-polje');
-        const kolona = polje[0];
-        
-        // Onemogući ako je polje otvoreno ili kolona pogođena
-        if (otvorenaPoljaSet.has(polje) || pogodjenjeKoloneSet.has(kolona)) {
-            btn.disabled = true;
-            btn.classList.add('opened');
-        } else {
-            btn.disabled = false;
-            btn.classList.remove('opened');
-        }
+function osveziPolja() {
+    document.querySelectorAll('.polje-btn').forEach((btn) => {
+        const polje = btn.dataset.polje;
+        const otvoreno = otvorenaPolja.has(polje) || reseneKolone.has(polje[0]) || konacnoReseno;
+        btn.classList.toggle('opened', otvoreno);
+        btn.classList.toggle('selected', polje === glasaoZaPolje);
+        btn.disabled = otvoreno || glasaoZaPolje !== null;
+        btn.setAttribute('aria-label', otvoreno ? `${polje}, već otvoreno` : `Glasaj za ${polje}`);
     });
-    
-    document.getElementById('glas-status').textContent = '';
-    document.getElementById('glas-status').classList.add('hidden');
+}
+
+function osveziKolone() {
+    document.querySelectorAll('.kolona-btn').forEach((btn) => {
+        const kolona = btn.dataset.kolona;
+        btn.classList.remove('locked', 'solved', 'selected');
+        let razlog = '';
+        if (kolona === 'KONACNO') {
+            if (konacnoReseno) { btn.classList.add('solved'); razlog = 'rešeno'; }
+            else if (reseneKolone.size === 0) { btn.classList.add('locked'); razlog = 'otključava se kad se reši bar jedna kolona'; }
+        } else if (reseneKolone.has(kolona) || konacnoReseno) {
+            btn.classList.add('solved'); razlog = 'rešena';
+        } else if (![...otvorenaPolja].some((p) => p.startsWith(kolona))) {
+            btn.classList.add('locked'); razlog = 'nema otvorenih polja';
+        }
+        btn.disabled = razlog !== '';
+        if (kolona === izabranaKolona && !btn.disabled) btn.classList.add('selected');
+        const naziv = kolona === 'KONACNO' ? 'Konačno rešenje' : `Kolona ${kolona}`;
+        btn.setAttribute('aria-label', razlog ? `${naziv}, ${razlog}` : naziv);
+        btn.title = razlog;
+    });
+    if (izabranaKolona) {
+        const btn = document.querySelector(`.kolona-btn[data-kolona="${izabranaKolona}"]`);
+        if (!btn || btn.disabled) zatvoriFormu();
+    }
+}
+
+function zatvoriFormu() {
+    izabranaKolona = null;
+    $('odgovor-forma').classList.add('hidden');
+    $('odgovor-input').value = '';
+    document.querySelectorAll('.kolona-btn').forEach((b) => b.classList.remove('selected'));
+}
+
+socket.on('asocijacije_glasanje_start', (data) => {
+    glasaoZaPolje = (data && data.moj_glas) || null;
+    $('glasanje-ui').classList.remove('hidden');
+    $('pogodjanje-ui').classList.add('hidden');
+    status('asoc-faza', '🗳️ Glasanje: izaberi polje koje želiš da se otvori.', 'waiting');
+    status('glas-status', glasaoZaPolje ? `✓ Glas za ${glasaoZaPolje} je primljen.` : '', 'success');
+    osveziPolja();
 });
 
 function glasajZaPolje(polje) {
     if (glasaoZaPolje) return;
-    
-    glasaoZaPolje = polje;
-    
-    // Označi izabrano polje
-    document.querySelectorAll('.polje-btn').forEach(btn => {
-        btn.classList.remove('selected');
-        btn.disabled = true;
-    });
-    
-    const selectedBtn = document.querySelector(`[data-polje="${polje}"]`);
-    if (selectedBtn) selectedBtn.classList.add('selected');
-    
-    socket.emit('glas_za_polje', {
-        igrac_id: igracId,
-        polje: polje,
-        igra_id: trenutnaIgraId
-    });
-    
-    const glasStatus = document.getElementById('glas-status');
-    glasStatus.textContent = `✓ Glasao si za: ${polje}`;
-    glasStatus.className = 'glas-status success';
-    glasStatus.classList.remove('hidden');
+    document.querySelectorAll('.polje-btn').forEach((b) => { b.disabled = true; });
+    status('glas-status', `⏳ Šaljem glas za ${polje}…`, 'waiting');
+    posalji('glas_za_polje', { igra_id: trenutnaIgraId, polje })
+        .then(() => {
+            glasaoZaPolje = polje;
+            status('glas-status', `✓ Glas za ${polje} je primljen.`, 'success');
+            osveziPolja();
+        })
+        .catch((e) => {
+            status('glas-status', e.message, 'error');
+            osveziPolja();
+        });
 }
 
 socket.on('polje_otvoreno', (data) => {
+    (data.otvorena_polja || [{ polje: data.polje }]).forEach((p) => otvorenaPolja.add(p.polje));
     glasaoZaPolje = null;
-    document.getElementById('glas-status').classList.add('hidden');
-    
-    document.querySelectorAll('.polje-btn').forEach(btn => {
-        btn.classList.remove('selected');
-        // Omogući samo ako nije opened (otvoreno ili iz pogođene kolone)
-        if (!btn.classList.contains('opened')) {
-            btn.disabled = false;
-        }
-    });
-    
-    // Označi otvorena polja i dodaj u set
-    if (data.otvorena_polja) {
-        data.otvorena_polja.forEach(p => {
-            otvorenaPoljaSet.add(p.polje);
-            const btn = document.querySelector(`[data-polje="${p.polje}"]`);
-            if (btn) {
-                btn.disabled = true;
-                btn.classList.add('opened');
-            }
-        });
-    }
+    if (!data.obnova) status('glas-status', `Otvoreno polje ${data.polje}.`, '');
+    osveziPolja();
+    osveziKolone();
 });
 
 socket.on('asocijacije_pogodjanje_start', () => {
-    document.getElementById('glasanje-ui').classList.add('hidden');
-    document.getElementById('pogodjanje-ui').classList.remove('hidden');
-    izabranaKolona = null;
-    
-    // Resetuj formu i postavi stanje kolona
-    document.querySelectorAll('.kolona-btn').forEach(btn => {
-        btn.classList.remove('selected');
-        const kolona = btn.getAttribute('data-kolona');
-        
-        if (kolona === 'KONACNO') {
-            // KONACNO se može pogađati samo ako je bar jedna kolona pogođena
-            if (pogodjenjeKoloneSet.size === 0) {
-                btn.disabled = true;
-                btn.classList.add('locked');
-            } else {
-                btn.disabled = false;
-                btn.classList.remove('locked');
-            }
-        } else {
-            // Kolona se može pogađati samo ako ima bar jedno otvoreno polje
-            const imaOtvoreno = Array.from(otvorenaPoljaSet).some(p => p.startsWith(kolona));
-            if (!imaOtvoreno || pogodjenjeKoloneSet.has(kolona)) {
-                btn.disabled = true;
-                btn.classList.add(pogodjenjeKoloneSet.has(kolona) ? 'solved' : 'locked');
-            } else {
-                btn.disabled = false;
-                btn.classList.remove('locked', 'solved');
-            }
-        }
-    });
-    
-    document.getElementById('odgovor-forma').classList.add('hidden');
-    document.getElementById('odgovor-input').value = '';
-    document.getElementById('pogadjanje-status').textContent = '';
-    document.getElementById('pogadjanje-status').classList.add('hidden');
+    $('glasanje-ui').classList.add('hidden');
+    $('pogodjanje-ui').classList.remove('hidden');
+    status('asoc-faza', '🎯 Pogađanje: izaberi kolonu ili konačno rešenje.', 'waiting');
+    zatvoriFormu();
+    osveziKolone();
 });
 
 function izaberiKolonu(kolona) {
     izabranaKolona = kolona;
-    
-    document.querySelectorAll('.kolona-btn').forEach(btn => {
-        btn.classList.remove('selected');
-    });
-    
-    const selectedBtn = document.querySelector(`[data-kolona="${kolona}"]`);
-    if (selectedBtn) selectedBtn.classList.add('selected');
-    
-    document.getElementById('odgovor-forma').classList.remove('hidden');
-    document.getElementById('odgovor-input').focus();
+    osveziKolone();
+    $('odgovor-label').textContent = kolona === 'KONACNO' ? 'Konačno rešenje' : `Rešenje kolone ${kolona}`;
+    $('odgovor-forma').classList.remove('hidden');
+    $('odgovor-input').focus();
 }
 
-function posaljiOdgovor() {
+function posaljiOdgovor(event) {
+    if (event) event.preventDefault();
+    const input = $('odgovor-input');
+    const odgovor = input.value.trim();
     if (!izabranaKolona) {
-        alert('Izaberi kolonu prvo!');
+        status('pogadjanje-status', 'Najpre izaberi kolonu.', 'error');
         return;
     }
-    
-    const odgovor = document.getElementById('odgovor-input').value.trim();
-    
     if (!odgovor) {
-        alert('Unesi odgovor!');
+        status('pogadjanje-status', 'Unesi odgovor.', 'error');
+        input.focus();
         return;
     }
-    
-    socket.emit('odgovor_asocijacija', {
-        igrac_id: igracId,
-        kolona: izabranaKolona,
-        odgovor: odgovor,
-        igra_id: trenutnaIgraId
-    });
-    
-    // Resetuj formu
-    document.getElementById('odgovor-input').value = '';
-    document.querySelectorAll('.kolona-btn').forEach(btn => {
-        btn.classList.remove('selected');
-    });
-    document.getElementById('odgovor-forma').classList.add('hidden');
-    izabranaKolona = null;
-    
-    const statusDiv = document.getElementById('pogadjanje-status');
-    statusDiv.textContent = '⏳ Odgovor poslat...';
-    statusDiv.className = 'odgovor-status waiting';
-    statusDiv.classList.remove('hidden');
+    const submit = $('odgovor-submit');
+    submit.disabled = true;
+    const kolona = izabranaKolona;
+    status('pogadjanje-status', '⏳ Šaljem odgovor…', 'waiting');
+
+    posalji('odgovor_asocijacija', { igra_id: trenutnaIgraId, kolona, odgovor })
+        .then((res) => {
+            azurirajPoene(res.ukupno_poena);
+            const naziv = kolona === 'KONACNO' ? 'Konačno rešenje' : `Kolona ${kolona}`;
+            if (res.tacan) status('pogadjanje-status', `✓ Tačno! ${naziv}: +${res.poeni} poena`, 'success');
+            else if (res.kasno) status('pogadjanje-status', '⏱️ Tačno, ali neko je bio brži.', 'warning');
+            else status('pogadjanje-status', `✗ Netačno: „${res.odgovor}”`, 'error');
+            input.value = '';
+            if (res.tacan) zatvoriFormu();
+            else input.focus();
+        })
+        .catch((e) => status('pogadjanje-status', e.message, 'error'))
+        .finally(() => { submit.disabled = false; });
 }
 
 socket.on('kolona_pogodjena', (data) => {
-    const statusDiv = document.getElementById('pogadjanje-status');
-    statusDiv.classList.remove('hidden');
-    
-    if (data.igrac_id === igracId) {
-        statusDiv.textContent = `✓ Tačno! ${data.kolona} pogođeno! +${data.poeni} poena`;
-        statusDiv.className = 'odgovor-status success';
-        
-        // Ažuriraj poene
-        if (data.ukupno_poena !== undefined) {
-            azurirajPoene(data.ukupno_poena);
-        }
+    reseneKolone.add(data.kolona);
+    (data.sva_polja || []).forEach((p) => otvorenaPolja.add(p.polje));
+    if (!data.obnova && data.igrac_id !== igracId) {
+        status('glas-status', `${data.ime} je rešio kolonu ${data.kolona}: ${data.resenje}`, '');
     }
-    
-    // Dodaj kolonu u pogođene
-    if (data.kolona && data.kolona !== 'KONACNO') {
-        pogodjenjeKoloneSet.add(data.kolona);
-    }
-    
-    // Označi polja te kolone kao otvorena i dodaj u set
-    if (data.sva_polja) {
-        data.sva_polja.forEach(p => {
-            otvorenaPoljaSet.add(p.polje);
-            const btn = document.querySelector(`[data-polje="${p.polje}"]`);
-            if (btn) {
-                btn.disabled = true;
-                btn.classList.add('opened');
-            }
-        });
-    }
-    
-    // Onemogući pogađanje te kolone
-    if (data.kolona && data.kolona !== 'KONACNO') {
-        const kolonaBtn = document.querySelector(`[data-kolona="${data.kolona}"]`);
-        if (kolonaBtn) {
-            kolonaBtn.disabled = true;
-            kolonaBtn.classList.add('solved');
-        }
-        
-        // Omogući KONACNO ako je bar jedna kolona pogođena
-        const konacnoBtn = document.querySelector(`[data-kolona="KONACNO"]`);
-        if (konacnoBtn && pogodjenjeKoloneSet.size > 0) {
-            konacnoBtn.disabled = false;
-            konacnoBtn.classList.remove('locked');
-        }
-    }
-});
-
-socket.on('odgovor_asocijacija_rezultat', (data) => {
-    if (data.igrac_id === igracId) {
-        const statusDiv = document.getElementById('pogadjanje-status');
-        statusDiv.classList.remove('hidden');
-        
-        if (data.tacan) {
-            statusDiv.textContent = `✓ Tačno! ${data.kolona} - +${data.poeni} poena`;
-            statusDiv.className = 'odgovor-status success';
-            
-            // Ažuriraj poene
-            if (data.ukupno_poena !== undefined) {
-                azurirajPoene(data.ukupno_poena);
-            }
-        } else if (data.kasno) {
-            // Odgovor je bio tačan ali neko je bio brži
-            statusDiv.textContent = `⏱️ Tačno, ali neko je bio brži!`;
-            statusDiv.className = 'odgovor-status warning';
-        } else {
-            statusDiv.textContent = `✗ Netačno: ${data.odgovor}`;
-            statusDiv.className = 'odgovor-status error';
-        }
-        
-        setTimeout(() => {
-            statusDiv.classList.add('hidden');
-        }, 3000);
-    }
+    osveziPolja();
+    osveziKolone();
 });
 
 socket.on('konacno_pogodjena', (data) => {
-    // Onemogući sva dugmad - igra završena
-    document.querySelectorAll('.polje-btn').forEach(btn => {
-        btn.disabled = true;
-        btn.classList.add('opened');
-    });
-    document.querySelectorAll('.kolona-btn').forEach(btn => {
-        btn.disabled = true;
-        btn.classList.add('solved');
-    });
-    
-    const statusDiv = document.getElementById('pogadjanje-status');
-    statusDiv.classList.remove('hidden');
-    
+    konacnoReseno = true;
+    (data.sva_polja || []).forEach((p) => otvorenaPolja.add(p.polje));
+    ['A', 'B', 'C', 'D'].forEach((k) => reseneKolone.add(k));
+    zatvoriFormu();
+    osveziPolja();
+    osveziKolone();
+    $('glasanje-ui').classList.add('hidden');
+    $('pogodjanje-ui').classList.remove('hidden');
     if (data.igrac_id === igracId) {
-        statusDiv.textContent = `🏆 Tačno! Konačno rešenje! +${data.poeni} poena`;
-        statusDiv.className = 'odgovor-status success';
-        
-        // Ažuriraj poene
-        if (data.ukupno_poena !== undefined) {
-            azurirajPoene(data.ukupno_poena);
-        }
+        azurirajPoene(data.ukupno_poena);
+        status('pogadjanje-status', `🏆 Tačno! Konačno rešenje! +${data.poeni} poena`, 'success');
+    } else if (data.ime) {
+        status('pogadjanje-status', `🏆 ${data.ime} je pogodio konačno rešenje: ${data.resenje}`, '');
     } else {
-        statusDiv.textContent = `🏆 ${data.ime} je pogodio konačno rešenje!`;
-        statusDiv.className = 'odgovor-status';
+        status('pogadjanje-status', `Asocijacija je rešena: ${data.resenje}`, '');
     }
+    status('asoc-faza', 'Runda je rešena. Čekaj sledeću igru…', '');
 });

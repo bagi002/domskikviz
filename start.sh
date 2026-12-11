@@ -44,18 +44,20 @@ fi
 
 echo -e "${GREEN}✓${NC} Virtuelno okruženje aktivirano"
 
-# Ažuriraj pip
-echo -e "${YELLOW}⚙${NC} Ažuriranje pip-a..."
-pip install --upgrade pip -q
+# Instaliraj zavisnosti samo kad se requirements.txt promeni
+STAMP="venv/.requirements.sha256"
+TRENUTNI=$(sha256sum requirements.txt | cut -d' ' -f1)
+if [ ! -f "$STAMP" ] || [ "$(cat "$STAMP")" != "$TRENUTNI" ]; then
+    echo -e "${YELLOW}⚙${NC} Instaliranje zavisnosti..."
+    pip install -r requirements.txt -q
+    echo "$TRENUTNI" > "$STAMP"
+    echo -e "${GREEN}✓${NC} Zavisnosti instalirane"
+else
+    echo -e "${GREEN}✓${NC} Zavisnosti su ažurne"
+fi
 
-# Instaliraj/ažuriraj zavisnosti
-echo -e "${YELLOW}⚙${NC} Instaliranje zavisnosti..."
-pip install -r requirements.txt -q
-
-echo -e "${GREEN}✓${NC} Sve zavisnosti instalirane"
-
-# Proveri da li postoji baza podataka
-if [ ! -f "domski_kviz.db" ]; then
+# Baza je u instance/ folderu (Flask-SQLAlchemy relativna putanja)
+if [ ! -f "instance/domski_kviz.db" ]; then
     echo -e "${YELLOW}⚙${NC} Baza podataka ne postoji, biće kreirana pri prvom pokretanju"
 fi
 

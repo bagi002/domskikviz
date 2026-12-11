@@ -944,3 +944,18 @@
 .fullscreen-btn:active {
     transform: scale(0.95);
 }
+
+/* ==========================================
+   Dopune: izbor kviza, status veze, dugačak tekst, stabilan raspored
+   ========================================== */
+.izbor-kviza { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; align-items: center; font-size: 22px; }
+.izbor-kviza-link { color: white; background: rgba(255,255,255,0.12); padding: 12px 24px; border-radius: 10px; text-decoration: none; }
+.veza-status-monitor { position: fixed; top: 0; left: 0; right: 0; padding: 10px; text-align: center; background: #b91c1c; color: white; font-size: 20px; z-index: 1000; }
+.polje:not(.otvoreno) { color: rgba(255,255,255,0.45); }
+.odgovor-slovo { font-weight: 700; opacity: 0.7; }
+.pitanje.dugacko { font-size: clamp(22px, 2.6vw, 40px); }
+.odgovor-box.dugacko { font-size: clamp(16px, 1.6vw, 24px); }
+#ko-zna-zna-prikaz { max-height: calc(100vh - 120px); overflow-y: auto; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}

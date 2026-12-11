@@ -6,13 +6,14 @@
 echo "Zaustavljanje Domaći Kviz aplikacije..."
 
 # Pronađi i zaustavi Flask proces
-PID=$(ps aux | grep 'python app.py' | grep -v grep | awk '{print $2}')
+PID=$(pgrep -f 'python3? app.py')
 
 if [ -z "$PID" ]; then
     echo "Aplikacija nije pokrenuta."
 else
     kill $PID
     echo "✓ Aplikacija zaustavljena (PID: $PID)"
+    echo "  Napomena: aktivni kvizovi se pri sledećem startu vraćaju kao pauzirani."
 fi
 
 # Deaktiviraj virtuelno okruženje ako je aktivno

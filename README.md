@@ -2,6 +2,8 @@
 
 Flask web aplikacija za kreiranje i organizovanje kviz igara sa podrškom za više učesnika i različite tipove igara.
 
+Za rad na kodu pogledajte [arhitekturu, protokol, nalaze pregleda i testove](docs/README.md).
+
 ## 🎯 Funkcionalnosti
 
 - **3 Uloge Korisnika:**
@@ -98,100 +100,90 @@ Za zaustavljanje aplikacije:
 ### Kreator/Voditelj
 
 1. **Prijava:**
-   - Idite na početnu stranicu
-   - Kliknite "Kreator/Voditelj Kviza"
-   - Unesite lozinku (ako je lozinka nova, automatski se kreira novi kreator)
+   - Kliknite "Kreator/Voditelj Kviza" i unesite lozinku.
+   - Lozinka je ujedno i identifikator: nova lozinka (najmanje 8 znakova) otvara novi nalog, postojeća vas vraća na vaše kvizove. Izaberite lozinku koju niko drugi neće slučajno uneti.
 
 2. **Kreiranje Kviza:**
-   - Kliknite "Kreiraj novi kviz"
-   - Unesite naziv kviza
-   - Dodajte igre (Ko Zna Zna ili Asocijacije)
-   - Za Ko Zna Zna: dodajte pitanja sa 4 odgovora
-   - Za Asocijacije: popunite 16 polja, 4 rešenja kolona i konačno rešenje
-   - Sačuvajte kviz
+   - Kliknite "Kreiraj novi kviz", unesite naziv i dodajte igre (Ko Zna Zna ili Asocijacije).
+   - Ko Zna Zna: pitanja sa tačno 4 odgovora i označenim tačnim.
+   - Asocijacije: svih 16 polja, 4 rešenja kolona i konačno rešenje.
+   - Server proverava ceo kviz pre upisa i ispisuje šta nedostaje; nepotpun kviz se ne čuva.
 
-3. **Vođenje Kviza:**
-   - Iz dashboarda kliknite "Upravljaj Kvizom"
-   - Kliknite "Pokreni Kviz" da aktivirate kviz
-   - Igrači se mogu pridružiti
-   - Pokrenite igre redom
-   - Upravljajte tokom igre (prikazivanje pitanja, validacija odgovora)
-   - Prikazujte bodovnu tabelu
+3. **Pre početka:**
+   - Iz dashboarda otvorite "Upravljaj Kvizom" i kliknite "Pokreni Kviz".
+   - Na panelu su linkovi **Monitor** (otvorite ga na projektoru) i **Igrači** (pošaljite ga igračima). Linkovi sadrže oznaku kviza, pa rade i kad više kreatora istovremeno ima aktivan kviz.
+
+4. **Ko Zna Zna:**
+   - Izaberite pitanje (tab), kliknite **Prikaži pitanje**, zatim otkrivajte odgovore redom, pa **START**.
+   - U redu za odgovor ocenjuje se samo igrač koji je trenutno na redu (istaknut). Netačno (−5) prebacuje red na sledećeg, tačno (+10) zatvara pitanje.
+   - **Niko ne zna** zatvara pitanje bez bodova i prikazuje tačan odgovor na monitoru. **Sledeće pitanje** prelazi na sledeći tab.
+
+5. **Asocijacije:**
+   - Pokretanje runde otvara glasanje. Panel prikazuje sve glasove; kod izjednačenja birate koje polje otvarate. Polja možete otvoriti i direktno iz table.
+   - **Pogađanje** otvara unos odgovora kod igrača; server sam proverava odgovore i dodeljuje bodove. Konačno rešenje završava rundu.
+
+6. **Prikazi i kontrole:**
+   - **Bodovi** i **Pravila** su privremeni prikazi na monitoru; **Nazad na igru** vraća tačno stanje runde. Tabela bodova se sama osvežava dok je prikazana.
+   - **Završi** završava rundu (bodovi ostaju), **Pauza** privremeno zaustavlja kviz (runda i bodovi ostaju, nastavak sa "Pokreni Kviz"), **Reset** trajno briše igrače i bodove.
+   - Reload stranice voditelja, monitora ili igrača vraća trenutno stanje runde.
 
 ### Monitor/Prikaz
 
-1. Otvorite aplikaciju na računaru koji će biti prikazan svima
-2. Kliknite "Monitor - Prikaz na Ekranu"
-3. Monitor automatski prikazuje:
-   - Trenutno pitanje ili asocijacije
-   - Odgovore
-   - Bodovnu tabelu
+- Otvorite link **Monitor** sa panela voditelja (`/monitor?kviz=ID`). Bez oznake, monitor sam pronalazi kviz ako je aktivan samo jedan, a inače nudi izbor.
+- Monitor prikazuje pitanje, odgovore, tablu asocijacija, pravila i bodovnu tabelu, i upozorava kad se veza prekine.
 
 ### Igrač
 
-1. **Prijava (sa mobilnog telefona):**
-   - Idite na početnu stranicu
-   - Kliknite "Igrač"
-   - Unesite svoje ime
-   - Pridružite se aktivnom kvizu
-
-2. **Ko Zna Zna:**
-   - Videćete pitanje
-   - Kada voditelj prikaže sve odgovore i klikne "Start"
-   - Kliknite "ODGOVORI!" što brže
-   - Prvi koji klikne dobija priliku da odgovori
-
-3. **Asocijacije:**
-   - **Faza Glasanja:** Izaberite polje koje želite da se otvori (npr. A1, B2...)
-   - **Faza Pogađanja:** 
-     - Izaberite kolonu (A, B, C, D) ili KONAČNO
-     - Unesite odgovor
-     - Pošaljite
+1. **Prijava (telefon):** otvorite link koji je poslao voditelj (ili "Igrač" na početnoj), unesite ime. Ako je aktivno više kvizova, izaberite kviz. Ime koje već koristi povezan igrač nije dostupno.
+2. **Ko Zna Zna:** pročitajte pitanje; dugme **ODGOVORI!** pojavljuje se na START. Ekran potvrđuje mesto u redu i javlja kad ste na redu.
+3. **Asocijacije:** glasajte za polje, a u fazi pogađanja izaberite kolonu ili KONAČNO i pošaljite odgovor. Ekran prikazuje da li je odgovor tačan, netačan ili zakasneo.
+4. Na vrhu ekrana su vaši poeni i status veze.
 
 ## 🎮 Bodovanje
 
 ### Ko Zna Zna
 - Tačan odgovor: **+10 poena**
-- Netačan odgovor: **-5 poena**
+- Netačan odgovor: **−5 poena**, red prelazi na sledećeg igrača
 
 ### Asocijacije
-- Kolona sa 1 otvorenim poljem: **6 poena**
-- Kolona sa 2 otvorena polja: **5 poena**
-- Kolona sa 3 otvorena polja: **4 poena**
-- Kolona sa 4 otvorena polja: **3 poena**
-- Konačno rešenje: **(broj rešenih kolona) × 2 × odgovarajući broj poena**
+- Kolona sa 1 / 2 / 3 / 4 otvorena polja: **6 / 5 / 4 / 3 poena**
+- Konačno rešenje: **12 / 10 / 8 / 6 poena** kad je rešena 1 / 2 / 3 / 4 kolona (potrebna je bar jedna rešena kolona)
+- Ako dva igrača tačno odgovore na istu kolonu, bodove dobija prvi.
+- Odgovori se porede bez obzira na velika/mala slova i višak razmaka.
+
+## ⚙️ Konfiguracija
+
+Podešavanja se čitaju iz okruženja ili iz `.env` fajla (primer: [.env.example](.env.example)):
+
+| Promenljiva | Značenje |
+| --- | --- |
+| `SECRET_KEY` | Ključ sesija. Bez njega se generiše i čuva u `instance/secret_key`. |
+| `DOMSKI_KVIZ_PRODUCTION=1` | Start odbija rad bez zadatog `SECRET_KEY`. |
+| `CORS_ORIGINS` | Dozvoljeni origin-i za Socket.IO (podrazumevano samo isti origin). |
+| `HOST`, `PORT` | Mrežni interfejs i port (podrazumevano `0.0.0.0:5000`). |
+| `FLASK_DEBUG=1` | Debug režim — samo za razvoj. |
+
+Baza se nalazi u `instance/domski_kviz.db`. Stanje runde u toku čuva se u memoriji procesa: posle restarta servera kvizovi počinju kao pauzirani, a bodovi ostaju.
 
 ## 🏗️ Struktura Projekta
 
 ```
 domskikviz/
-├── app.py                  # Flask aplikacija
-├── database.py             # SQLAlchemy modeli
-├── requirements.txt        # Python zavisnosti
-├── domski_kviz.db         # SQLite baza (kreira se automatski)
+├── app.py                  # Flask rute i Socket.IO komande
+├── igra_logika.py          # Validacija kviza, bodovanje, poređenje odgovora
+├── database.py             # SQLAlchemy modeli i indeksi
+├── requirements.txt
+├── instance/domski_kviz.db # SQLite baza (kreira se automatski)
 ├── static/
 │   ├── css/
-│   │   ├── style.css      # Opšti stilovi
-│   │   ├── kreator.css    # Kreator stilovi
-│   │   ├── monitor.css    # Monitor stilovi
-│   │   └── igrac.css      # Igrač stilovi (mobile)
 │   └── js/
-│       ├── kreator.js     # Kreiranje kviza
-│       ├── voditelj.js    # Upravljanje igrom
-│       ├── monitor.js     # Monitor prikaz
-│       └── igrac.js       # Igrač interfejs
-└── templates/
-    ├── index.html         # Početna stranica
-    ├── kreator/
-    │   ├── login.html
-    │   ├── dashboard.html
-    │   ├── kreiraj_kviz.html
-    │   └── voditelj.html
-    ├── monitor/
-    │   └── prikaz.html
-    └── igrac/
-        ├── login.html
-        └── igra.html
+│       ├── kreator.js      # Kreiranje kviza
+│       ├── voditelj.js     # Upravljanje igrom
+│       ├── monitor.js      # Javni prikaz
+│       ├── igrac.js        # Igrač (mobilni)
+│       └── vendor/socket.io.min.js  # Lokalni Socket.IO klijent (radi i bez interneta)
+├── templates/
+└── tests/                  # python -m unittest discover
 ```
 
 ## 🔧 Tehnologije
@@ -203,48 +195,35 @@ domskikviz/
 
 ## 🐛 Rešavanje Problema
 
-### Problem: Port 5000 je zauzet
+### Port 5000 je zauzet
 
 ```bash
-# Promenite port u app.py (poslednja linija):
-socketio.run(app, debug=True, host='0.0.0.0', port=5001)
+PORT=5001 ./start.sh
 ```
 
-### Problem: Baza podataka ne postoji
+### Backup i vraćanje baze
 
 ```bash
-# Obrišite staru bazu i ponovo pokrenite:
-rm domski_kviz.db
-python app.py
+./stop.sh
+cp instance/domski_kviz.db backup-$(date +%F).db        # backup
+cp backup-2026-01-01.db instance/domski_kviz.db         # vraćanje
 ```
 
-### Problem: WebSocket ne radi
+Ne brišite bazu da biste rešili problem — time se trajno gube svi kvizovi.
 
-- Proverite da li ste instalirali sve zavisnosti
-- Proverite firewall postavke
-- Koristite moderan browser (Chrome, Firefox, Edge)
+### WebSocket ne radi
+
+- Proverite firewall (port 5000 mora biti dostupan u lokalnoj mreži).
+- Ako aplikaciju otvarate preko drugog imena/porta (npr. proxy), dodajte ga u `CORS_ORIGINS`.
 
 ## 📱 Mobilni Pristup
 
-Za pristup sa mobilnih uređaja, pronađite IP adresu računara:
-
-```bash
-# Linux/Mac
-ifconfig | grep "inet "
-
-# Windows
-ipconfig
-```
-
-Zatim pristupite sa mobilnog: `http://IP_ADRESA:5000`
-
-Primer: `http://192.168.1.100:5000`
+Panel voditelja prikazuje link sa IP adresom računara u lokalnoj mreži. Ručno: `http://IP_ADRESA:5000` (IP pronađite sa `hostname -I` na Linuxu ili `ipconfig` na Windowsu).
 
 ## 👥 Višestruki Kreatori
 
-- Svaka lozinka predstavlja jedinstvenog kreatora
-- Kreatori vide samo svoje kvizove
-- Nema limita na broj kreatora
+- Svaka lozinka predstavlja jedinstvenog kreatora i vidi samo svoje kvizove.
+- Svaki kreator može imati jedan aktivan kviz; više kreatora može voditi kvizove istovremeno.
 
 ## 📄 Licenca
 

@@ -100,11 +100,26 @@
             <div class="alert alert-error">{{ error }}</div>
             {% endif %}
 
-            <form method="POST" class="login-form">
+            <form method="POST" class="login-form" action="{{ url_for('igrac_login', kviz=izabran) if izabran else url_for('igrac_login') }}">
+                {% set izabrani = kvizovi | selectattr('id', 'equalto', izabran) | list %}
+                {% if izabrani %}
+                <p class="subtitle">Kviz: <strong>{{ izabrani[0].naziv }}</strong></p>
+                <input type="hidden" name="kviz_id" value="{{ izabran }}">
+                {% elif kvizovi | length > 1 %}
+                <div class="form-group">
+                    <label for="kviz_id">Kviz</label>
+                    <select id="kviz_id" name="kviz_id" required>
+                        <option value="">— izaberi kviz —</option>
+                        {% for k in kvizovi %}
+                        <option value="{{ k.id }}">{{ k.naziv }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
                 <div class="form-group">
                     <label for="korisnicko_ime">Tvoje ime</label>
-                    <input type="text" id="korisnicko_ime" name="korisnicko_ime" required 
-                           placeholder="Npr. Marko" autocomplete="off">
+                    <input type="text" id="korisnicko_ime" name="korisnicko_ime" required maxlength="40"
+                           placeholder="Npr. Marko" autocomplete="off" value="{{ ime or '' }}">
                 </div>
                 
                 <button type="submit" class="btn btn-success btn-lg">
