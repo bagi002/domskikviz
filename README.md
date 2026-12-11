@@ -64,17 +64,15 @@ venv\Scripts\activate  # Na Windows
 pip install -r requirements.txt
 ```
 
-### Windows: DomskiKviz.exe
+### Gotov program za Windows i Linux
 
-Za Windows postoji pokretač u jednom fajlu, bez instaliranja Pythona:
+Bez instaliranja Pythona: sa stranice **[Releases](https://github.com/bagi002/domskikviz/releases/latest)** preuzmi `DomskiKviz-windows.exe` ili `DomskiKviz-linux`.
 
-1. Dvoklik na **DomskiKviz.exe**. Pri prvom pokretanju Windows pita za dozvolu (prozor „Kontrola korisničkog naloga”): izaberi **Da**. Program tada u zaštitnom zidu otvara portove 5000–5010, da bi telefoni sa iste Wi-Fi mreže mogli da se povežu.
+1. Pokreni program (Linux: `chmod +x DomskiKviz-linux && ./DomskiKviz-linux`). Na Windowsu pri prvom pokretanju izaberi **Da** u prozoru „Kontrola korisničkog naloga”: program u zaštitnom zidu otvara portove 5000–5010, da bi telefoni sa iste Wi-Fi mreže mogli da se povežu. Ako Windows prikaže „Windows je zaštitio računar”, izaberi **Više informacija → Pokreni svejedno** (program nije digitalno potpisan).
 2. Otvara se prozor sa **linkom za pristup** (i QR kodom), nazivom Wi-Fi mreže i dugmadima **Kopiraj link**, **Otvori**, **Podaci** i **Zaustavi**. Browser se sam otvara na početnoj stranici.
-3. **Zaustavi** (ili zatvaranje prozora) gasi server. Baza, kvizovi i bodovi su u `%APPDATA%\DomskiKviz` i ostaju za sledeće pokretanje.
+3. **Zaustavi** (ili zatvaranje prozora) gasi server. Baza, kvizovi i bodovi ostaju za sledeće pokretanje: Windows `%APPDATA%\DomskiKviz`, Linux `~/.local/share/DomskiKviz`. U tom folderu (ili pored programa) može stajati i `.env` (npr. `WIFI_NAZIV`, `WIFI_LOZINKA`).
 
-Ako pored `DomskiKviz.exe` stoji `.env` fajl, iz njega se čitaju podešavanja (npr. `WIFI_NAZIV`, `WIFI_LOZINKA`).
-
-**Pravljenje exe fajla:** na Windowsu, iz korena projekta, pokreni `windows\build.bat` (potreban je Python 3.10+ sa python.org). Gotov fajl je `dist\DomskiKviz.exe`. Bez Windows računara: na GitHubu pokreni workflow **Actions → Windows exe → Run workflow**, pa preuzmi `DomskiKviz-windows` iz „Artifacts”.
+**Pravljenje programa:** `pokretac\build.bat` na Windowsu ili `pokretac/build.sh` na Linuxu (gotov fajl je u `dist/`). Novi release se pravi sam kad se na GitHub pošalje tag, npr. `git tag v1.2.0 && git push origin v1.2.0`.
 
 ## ▶️ Pokretanje Aplikacije
 

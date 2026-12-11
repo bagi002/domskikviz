@@ -1,6 +1,6 @@
 @echo off
 REM Pravi DomskiKviz.exe (jedan fajl) u folderu dist\. Pokrenuti na Windowsu iz korena projekta:
-REM     windows\build.bat
+REM     pokretac\build.bat
 REM Potreban je Python 3.10+ sa python.org (uz njega dolazi tkinter).
 setlocal
 cd /d "%~dp0\.."
@@ -18,7 +18,7 @@ pyinstaller --noconfirm --clean --onefile --windowed --name DomskiKviz ^
     --add-data "static;static" ^
     --hidden-import app ^
     --hidden-import engineio.async_drivers.threading ^
-    windows\pokretac.py || goto :greska
+    pokretac\pokretac.py || goto :greska
 
 echo.
 echo Gotovo: dist\DomskiKviz.exe

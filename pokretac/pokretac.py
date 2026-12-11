@@ -1,4 +1,4 @@
-"""Domski Kviz — pokretač za Windows (pakuje se u DomskiKviz.exe).
+"""Domski Kviz — pokretač za Windows i Linux (pakuje se u DomskiKviz.exe / DomskiKviz).
 
 Pokreće server u pozadini i prikazuje mali prozor sa linkom, QR kodom i dugmetom
 „Zaustavi”. Baza i ključ sesija čuvaju se u %APPDATA%\\DomskiKviz, pa kvizovi ostaju
@@ -7,7 +7,7 @@ i posle zatvaranja i ponovnog pokretanja programa.
 Pri prvom pokretanju traži dozvolu (UAC) da u Windows zaštitnom zidu otvori port
 servera, kako bi telefoni na istoj Wi-Fi mreži mogli da se povežu.
 
-Za proveru bez prozora (i na Linuxu): python windows/pokretac.py --bez-prozora
+Za proveru bez prozora (i na Linuxu): python pokretac/pokretac.py --bez-prozora
 """
 
 import ctypes
@@ -61,11 +61,13 @@ def pripremi_okruzenje(folder, port):
     os.environ['HOST'] = '0.0.0.0'
     os.environ['PORT'] = str(port)
     os.environ.setdefault('LOG_LEVEL', 'WARNING')
+    # .env u folderu podataka ili pored programa (npr. WIFI_NAZIV, WIFI_LOZINKA).
+    from dotenv import load_dotenv
+    kandidati = [folder / '.env']
     if getattr(sys, 'frozen', False):
-        # .env pored DomskiKviz.exe (npr. WIFI_NAZIV, WIFI_LOZINKA) važi i za zapakovan program.
-        env = Path(sys.executable).with_name('.env')
+        kandidati.append(Path(sys.executable).with_name('.env'))
+    for env in kandidati:
         if env.exists():
-            from dotenv import load_dotenv
             load_dotenv(env)
 
 
