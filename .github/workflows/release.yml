@@ -15,13 +15,9 @@ jobs:
       matrix:
         include:
           - os: windows-latest
-            skripta: pokretac\build.bat
-            shell: cmd
             fajl: dist/DomskiKviz.exe
             ime: DomskiKviz-windows.exe
           - os: ubuntu-22.04
-            skripta: pokretac/build.sh
-            shell: bash
             fajl: dist/DomskiKviz
             ime: DomskiKviz-linux
     runs-on: ${{ matrix.os }}
@@ -37,9 +33,13 @@ jobs:
         run: |
           pip install -r requirements.txt
           python -m unittest discover -s tests -t . -p "test_*.py"
-      - name: Pravljenje
-        shell: ${{ matrix.shell }}
-        run: ${{ matrix.skripta }}
+      - name: Pravljenje (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: pokretac\build.bat
+      - name: Pravljenje (Linux)
+        if: runner.os == 'Linux'
+        run: pokretac/build.sh
       - name: Preimenovanje
         shell: bash
         run: mv "${{ matrix.fajl }}" "dist/${{ matrix.ime }}"
