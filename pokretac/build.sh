@@ -11,7 +11,7 @@ fi
 # shellcheck disable=SC1091
 source build-venv/bin/activate
 python -m pip install --upgrade pip >/dev/null
-pip install -r requirements.txt pyinstaller==6.11.1
+pip install -r requirements.txt "pyinstaller>=6.11,<7"
 
 pyinstaller --noconfirm --clean --onefile --windowed --name DomskiKviz \
     --paths . \

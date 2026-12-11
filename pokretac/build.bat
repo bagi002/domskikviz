@@ -6,11 +6,11 @@ setlocal
 cd /d "%~dp0\.."
 
 if not exist build-venv (
-    py -3 -m venv build-venv || python -m venv build-venv || goto :greska
+    python -m venv build-venv || py -3 -m venv build-venv || goto :greska
 )
 call build-venv\Scripts\activate.bat || goto :greska
 python -m pip install --upgrade pip >nul
-pip install -r requirements.txt pyinstaller==6.11.1 || goto :greska
+pip install -r requirements.txt "pyinstaller>=6.11,<7" || goto :greska
 
 pyinstaller --noconfirm --clean --onefile --windowed --name DomskiKviz ^
     --paths . ^
