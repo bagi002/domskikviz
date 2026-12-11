@@ -10,8 +10,14 @@ Klijenti šalju komande, server ih proverava i odgovara ACK-om
 * `igrac_<id>`         lične poruke jednom igraču
 """
 
+import io
+import json
 import logging
 import os
+import platform
+import re
+import subprocess
+import time
 import secrets
 import socket as net
 import threading
@@ -19,7 +25,10 @@ from datetime import datetime
 from functools import wraps
 
 from dotenv import load_dotenv
-from flask import Flask, render_template, request, session, redirect, url_for, jsonify
+import segno
+import segno.helpers
+from flask import (Flask, Response, abort, render_template, request, session, redirect, url_for, jsonify,
+                   send_file)
 from flask_socketio import SocketIO, join_room, leave_room, rooms
 from sqlalchemy import func, select, update
 
@@ -150,6 +159,91 @@ def lan_adresa():
             return s.getsockname()[0]
     except OSError:
         return None
+
+
+# ========================
+# PRIJAVA: link, QR kod i Wi-Fi mreža
+# ========================
+
+WIFI_NAZIV = os.environ.get('WIFI_NAZIV', '').strip() or None
+WIFI_LOZINKA = os.environ.get('WIFI_LOZINKA', '') or None
+_wifi_kes = {'vreme': -1e9, 'naziv': None}
+# Na Windowsu (pokretač bez konzole) sistemski alati ne smeju da otvaraju crni prozor.
+BEZ_KONZOLE = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+
+
+def parsiraj_wifi(alat, izlaz):
+    """Izvlači naziv aktivne Wi-Fi mreže iz izlaza sistemskog alata."""
+    for linija in izlaz.splitlines():
+        linija = linija.strip()
+        if alat == 'nmcli' and linija.startswith('yes:'):
+            return linija[4:].replace('\\:', ':') or None
+        if alat == 'iwgetid' and linija:
+            return linija
+        if alat == 'netsh' and linija.startswith('SSID') and ':' in linija:
+            return linija.split(':', 1)[1].strip() or None
+        if alat == 'networksetup' and linija.startswith('Current Wi-Fi Network:'):
+            return linija.split(':', 1)[1].strip() or None
+    return None
+
+
+def _ocitaj_wifi():
+    komande = {
+        'Linux': [['nmcli', '-t', '-f', 'active,ssid', 'dev', 'wifi', 'list', '--rescan', 'no'], ['iwgetid', '-r']],
+        'Windows': [['netsh', 'wlan', 'show', 'interfaces']],
+        'Darwin': [['networksetup', '-getairportnetwork', 'en0']],
+    }.get(platform.system(), [])
+    for komanda in komande:
+        try:
+            izlaz = subprocess.run(komanda, capture_output=True, text=True, errors='replace', timeout=3,
+                                   creationflags=BEZ_KONZOLE).stdout
+        except (OSError, subprocess.SubprocessError):
+            continue
+        naziv = parsiraj_wifi(komanda[0], izlaz)
+        if naziv:
+            return naziv
+    return None
+
+
+def wifi_naziv():
+    """Wi-Fi mreža na kojoj je server (isti ruter kao igrači). WIFI_NAZIV u .env ima prednost."""
+    if WIFI_NAZIV:
+        return WIFI_NAZIV
+    sada = time.monotonic()
+    if sada - _wifi_kes['vreme'] > 60:
+        _wifi_kes.update(vreme=sada, naziv=_ocitaj_wifi())
+    return _wifi_kes['naziv']
+
+
+def osnovna_adresa():
+    """Adresa servera kakvu vide drugi uređaji: localhost se menja LAN adresom."""
+    osnova = request.host_url.rstrip('/')
+    if request.host.split(':')[0] in ('localhost', '127.0.0.1'):
+        lan = lan_adresa()
+        if lan:
+            port = request.host.split(':')[1] if ':' in request.host else None
+            osnova = f'{request.scheme}://{lan}' + (f':{port}' if port else '')
+    return osnova
+
+
+def link_igraca(kviz_id):
+    return f'{osnovna_adresa()}{url_for("igrac_login", kviz=kviz_id)}'
+
+
+def prijava_info(kviz_id):
+    naziv = wifi_naziv()
+    return {
+        'link': link_igraca(kviz_id),
+        'qr': url_for('qr_prijava', kviz_id=kviz_id),
+        'wifi': naziv,
+        'wifi_qr': url_for('qr_wifi') if naziv and WIFI_LOZINKA else None,
+    }
+
+
+def svg_qr(qr):
+    buf = io.BytesIO()
+    qr.save(buf, kind='svg', scale=10, border=2, dark='#0b1020', light='#ffffff', xmldecl=False)
+    return Response(buf.getvalue(), mimetype='image/svg+xml', headers={'Cache-Control': 'no-store'})
 
 
 def rang_lista(kviz_id):
@@ -286,6 +380,8 @@ def posalji_stanje(uloga, kviz_id, to, igrac_id=None):
             socketio.emit('bodovna_tabela', {'igraci': rang_lista(kviz_id)}, to=to)
         elif prikaz and prikaz['tip'] == 'pravila':
             socketio.emit('prikazi_pravila', {'tip_igre': prikaz['tip_igre']}, to=to)
+        elif prikaz and prikaz['tip'] == 'prijava':
+            socketio.emit('prikazi_prijavu', prijava_info(kviz_id), to=to)
 
 
 def _posalji_kzz(state, uloga, to, igrac_id):
@@ -444,7 +540,8 @@ def kreator_dashboard():
     if not kreator:
         return redirect(url_for('kreator_login'))
     kvizovi = Kviz.query.filter_by(kreator_id=kreator.id).order_by(Kviz.datum_kreiranja.desc()).all()
-    return render_template('kreator/dashboard.html', kvizovi=kvizovi)
+    return render_template('kreator/dashboard.html', kvizovi=kvizovi,
+                           poruka=request.args.get('poruka'), greska=request.args.get('greska'))
 
 
 @app.route('/kreator/logout')
@@ -548,18 +645,82 @@ def kreiraj_kviz():
         if greske:
             return jsonify({'success': False, 'greske': greske}), 400
 
-        kviz = Kviz(naziv=kviz_data['naziv'], kreator_id=kreator.id)
-        db.session.add(kviz)
-        db.session.flush()
-        for idx, igra_data in enumerate(kviz_data['igre'], start=1):
-            igra = Igra(kviz_id=kviz.id, tip_igre=igra_data['tip_igre'],
-                        naziv_runde=igra_data['naziv_runde'], redosled=idx)
-            igra.set_podaci(igra_data['podaci'])
-            db.session.add(igra)
-        db.session.commit()
+        kviz = sacuvaj_kviz(kreator, kviz_data)
         return jsonify({'success': True, 'kviz_id': kviz.id})
 
     return render_template('kreator/kreiraj_kviz.html')
+
+
+def sacuvaj_kviz(kreator, kviz_data):
+    """Upisuje validiran kviz (rezultat validiraj_kviz) sa igrama po redu."""
+    kviz = Kviz(naziv=kviz_data['naziv'], kreator_id=kreator.id)
+    db.session.add(kviz)
+    db.session.flush()
+    for idx, igra_data in enumerate(kviz_data['igre'], start=1):
+        igra = Igra(kviz_id=kviz.id, tip_igre=igra_data['tip_igre'],
+                    naziv_runde=igra_data['naziv_runde'], redosled=idx)
+        igra.set_podaci(igra_data['podaci'])
+        db.session.add(igra)
+    db.session.commit()
+    return kviz
+
+
+# ========================
+# IZVOZ I UVOZ KVIZA
+# ========================
+
+FORMAT_IZVOZA = 'domski-kviz'
+VERZIJA_IZVOZA = 1
+
+
+def kviz_za_izvoz(kviz):
+    """Sadržaj kviza bez igrača, bodova i stanja; isti oblik koji prima kreiranje."""
+    return {
+        'format': FORMAT_IZVOZA,
+        'verzija': VERZIJA_IZVOZA,
+        'naziv': kviz.naziv,
+        'igre': [{'tip_igre': i.tip_igre, 'naziv_runde': i.naziv_runde, 'podaci': i.get_podaci()}
+                 for i in sorted(kviz.igre, key=lambda i: i.redosled)],
+    }
+
+
+def ime_fajla(naziv):
+    osnova = re.sub(r'[^\w\- ]+', '', naziv, flags=re.UNICODE).strip().replace(' ', '-') or 'kviz'
+    return f'{osnova[:60]}.domski-kviz.json'
+
+
+@app.route('/kreator/kviz/<int:kviz_id>/izvoz')
+def izvoz_kviza(kviz_id):
+    kviz, greska = kviz_vlasnika(kviz_id)
+    if greska:
+        return greska
+    sadrzaj = json.dumps(kviz_za_izvoz(kviz), ensure_ascii=False, indent=2).encode('utf-8')
+    return send_file(io.BytesIO(sadrzaj), mimetype='application/json', as_attachment=True,
+                     download_name=ime_fajla(kviz.naziv), max_age=0)
+
+
+@app.route('/kreator/uvoz', methods=['POST'])
+def uvoz_kviza():
+    """Uvozi kviz iz izvezenog JSON fajla (polje 'fajl') kao novi kviz prijavljenog kreatora."""
+    kreator = trenutni_kreator()
+    if not kreator:
+        return redirect(url_for('kreator_login'))
+    fajl = request.files.get('fajl')
+    if not fajl or not fajl.filename:
+        return redirect(url_for('kreator_dashboard', greska='Izaberite fajl sa kvizom.'))
+    try:
+        podaci = json.loads(fajl.read().decode('utf-8-sig'))
+    except (UnicodeDecodeError, ValueError):
+        return redirect(url_for('kreator_dashboard', greska='Fajl nije ispravan JSON izvezenog kviza.'))
+    if isinstance(podaci, dict) and podaci.get('format') not in (None, FORMAT_IZVOZA):
+        return redirect(url_for('kreator_dashboard', greska='Fajl nije izvezen iz Domskog Kviza.'))
+    if isinstance(podaci, dict) and isinstance(podaci.get('verzija'), int) and podaci['verzija'] > VERZIJA_IZVOZA:
+        return redirect(url_for('kreator_dashboard', greska='Fajl je iz novije verzije aplikacije.'))
+    greske, kviz_data = logika.validiraj_kviz(podaci)
+    if greske:
+        return redirect(url_for('kreator_dashboard', greska='Kviz nije uvezen: ' + ' '.join(greske[:3])))
+    kviz = sacuvaj_kviz(kreator, kviz_data)
+    return redirect(url_for('kreator_dashboard', poruka=f'Kviz „{kviz.naziv}” je uvezen ({len(kviz.igre)} igara).'))
 
 
 # ========================
@@ -598,15 +759,10 @@ def voditelj(kviz_id):
         'podaci_json': igra.podaci_json,
     } for igra in kviz.igre]
 
-    osnova = request.host_url.rstrip('/')
-    if request.host.split(':')[0] in ('localhost', '127.0.0.1'):
-        lan = lan_adresa()
-        if lan:
-            port = request.host.split(':')[1] if ':' in request.host else None
-            osnova = f'{request.scheme}://{lan}' + (f':{port}' if port else '')
     linkovi = {
-        'monitor': f'{osnova}{url_for("monitor", kviz=kviz.id)}',
-        'igrac': f'{osnova}{url_for("igrac_login", kviz=kviz.id)}',
+        'monitor': f'{osnovna_adresa()}{url_for("monitor", kviz=kviz.id)}',
+        'igrac': link_igraca(kviz.id),
+        'wifi': wifi_naziv(),
     }
     return render_template('kreator/voditelj.html', kviz=kviz, igre_data=igre_data, linkovi=linkovi)
 
@@ -677,6 +833,23 @@ def get_igraci(kviz_id):
     return jsonify(rang_lista(kviz.id))
 
 
+@app.route('/qr/prijava/<int:kviz_id>.svg')
+def qr_prijava(kviz_id):
+    """QR kod linka za prijavu igrača; skenira se sa monitora (projektora)."""
+    if not db.session.get(Kviz, kviz_id):
+        abort(404)
+    return svg_qr(segno.make(link_igraca(kviz_id), error='m'))
+
+
+@app.route('/qr/wifi.svg')
+def qr_wifi():
+    """QR za povezivanje na Wi-Fi, samo ako je WIFI_LOZINKA podešena."""
+    naziv = wifi_naziv()
+    if not naziv or not WIFI_LOZINKA:
+        abort(404)
+    return svg_qr(segno.helpers.make_wifi(ssid=naziv, password=WIFI_LOZINKA, security='WPA'))
+
+
 @app.route('/api/aktivni_kviz')
 def get_aktivni_kviz():
     aktivni = aktivni_kvizovi()
@@ -711,6 +884,7 @@ def handle_join_kviz(data=None):
     except Odbijeno as e:
         return odbij(str(e))
 
+    wifi_naziv()  # osveži keš van zaključavanja (poziva sistemski alat)
     with lock:
         kviz = db.session.get(Kviz, kviz_id)
         if not kviz:
@@ -746,7 +920,10 @@ def handle_join_kviz(data=None):
             join_room(soba_igrac(igrac_id))
 
         posalji_stanje(uloga, kviz_id, request.sid, igrac_id)
-        return {'ok': True, 'uloga': uloga, 'aktivan': kviz.aktivan, 'naziv': kviz.naziv}
+        odgovor = {'ok': True, 'uloga': uloga, 'aktivan': kviz.aktivan, 'naziv': kviz.naziv}
+        if uloga == 'monitor':
+            odgovor['prijava'] = prijava_info(kviz_id)
+        return odgovor
 
 
 # ========================
@@ -794,6 +971,13 @@ def handle_prikazi_pravila(data, kviz):
     socketio.emit('prikazi_pravila', {'tip_igre': tip_igre}, to=soba_monitor(kviz.id))
 
 
+@socketio.on('prikazi_prijavu')
+@komanda_voditelja
+def handle_prikazi_prijavu(data, kviz):
+    prikaz_monitora[kviz.id] = {'tip': 'prijava'}
+    socketio.emit('prikazi_prijavu', prijava_info(kviz.id), to=soba_monitor(kviz.id))
+
+
 @socketio.on('prikazi_bodove')
 @socketio.on('prikazi_bodovnu_tabelu')
 @komanda_voditelja
@@ -806,7 +990,7 @@ def handle_prikazi_bodove(data, kviz):
 @socketio.on('vrati_asocijacije_prikaz')
 @komanda_voditelja
 def handle_vrati_prikaz(data, kviz):
-    """Zatvara privremeni prikaz (bodovi, pravila) i obnavlja rundu na monitoru."""
+    """Zatvara privremeni prikaz (bodovi, pravila, prijava) i obnavlja rundu na monitoru."""
     prikaz_monitora.pop(kviz.id, None)
     if kviz.id in trenutna_igra_state:
         posalji_stanje('monitor', kviz.id, soba_monitor(kviz.id))

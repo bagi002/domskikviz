@@ -5,3 +5,4 @@ python-dotenv==1.0.0
 bcrypt==4.1.2
 python-engineio==4.8.0
 python-socketio==5.10.0
+segno==1.6.1

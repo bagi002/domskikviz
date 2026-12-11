@@ -80,10 +80,15 @@
                         <code id="link-igrac">{{ linkovi.igrac }}</code>
                         <button type="button" class="quick-btn mali" onclick="kopiraj('link-igrac')">Kopiraj</button>
                     </div>
+                    {% if linkovi.wifi %}<p class="napomena">📶 Wi-Fi mreža za igrače: <b>{{ linkovi.wifi }}</b></p>{% endif %}
                     {% if not kviz.aktivan %}<p class="napomena">Igrači mogu da se prijave tek kad pokreneš kviz.</p>{% endif %}
                 </div>
                 <div class="quick-actions">
-                    <button onclick="vratiSeUIgru()" class="quick-btn btn-vrati hidden">↩️ Skloni bodove</button>
+                    <button onclick="vratiSeUIgru()" class="quick-btn btn-vrati hidden">↩️ Skloni sa monitora</button>
+                    <button onclick="prikaziPrijavu()" class="quick-btn" id="btn-qr">
+                        <span class="quick-icon">📱</span>
+                        <span>QR za prijavu na monitor</span>
+                    </button>
                     <button onclick="prikaziBodove()" class="quick-btn">
                         <span class="quick-icon">📊</span>
                         <span>Bodovna Tabela</span>
@@ -100,6 +105,7 @@
                     </div>
                     <div class="game-actions">
                         <button onclick="prikaziPravila('ko_zna_zna')" class="btn-game btn-warning">📜 Pravila</button>
+                        <button onclick="prikaziPrijavu()" class="btn-game btn-info" title="QR kod i Wi-Fi za prijavu na monitoru">📱 QR</button>
                         <button onclick="prikaziNazivIgre()" class="btn-game btn-secondary">🎯 Naziv</button>
                         <button onclick="prikaziBodove()" class="btn-game btn-info">📊 Bodovi</button>
                         <button onclick="vratiSeUIgru()" class="btn-game btn-success btn-vrati hidden" id="btn-vrati-kzz">↩️ Nazad na igru</button>
@@ -146,6 +152,7 @@
                     </div>
                     <div class="game-actions">
                         <button onclick="prikaziPravila('asocijacije')" class="btn-game btn-warning">📜 Pravila</button>
+                        <button onclick="prikaziPrijavu()" class="btn-game btn-info" title="QR kod i Wi-Fi za prijavu na monitoru">📱 QR</button>
                         <button onclick="prikaziBodove()" class="btn-game btn-info">📊 Bodovi</button>
                         <button onclick="vratiSeUIgru()" class="btn-game btn-success btn-vrati hidden" id="btn-vrati-asoc">↩️ Nazad na igru</button>
                         <button onclick="zaustaviIgru()" class="btn-game btn-danger">⏹️ Završi</button>

@@ -959,3 +959,100 @@
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ==========================================
+   PRIJAVA: QR kod, link i Wi-Fi
+   ========================================== */
+
+.prijava-blok {
+    margin-top: 50px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 28px;
+    padding: 30px 40px;
+}
+
+.prijava-qr {
+    width: 230px;
+    height: 230px;
+    border-radius: 18px;
+    background: #fff;
+    padding: 6px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+}
+
+.prijava-qr.veliki { width: 420px; height: 420px; }
+.qr-fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.qr-fig figcaption, .qr-opis { font-size: 24px; font-weight: 700; color: #fbbf24; }
+.qr-opis { color: rgba(255, 255, 255, 0.7); font-weight: 400; }
+.prijava-glavni-naslov {
+    font-family: 'Russo One', 'Poppins', sans-serif;
+    font-size: 64px;
+    text-align: center;
+    color: #fff;
+    letter-spacing: 2px;
+}
+
+.prijava-koraci { display: flex; flex-direction: column; gap: 16px; max-width: 760px; }
+.prijava-naslov { font-family: 'Russo One', 'Poppins', sans-serif; font-size: 40px; color: #fbbf24; }
+.prijava-korak { display: flex; align-items: center; gap: 16px; font-size: 30px; color: rgba(255, 255, 255, 0.9); }
+.prijava-korak b { color: #fbbf24; }
+
+.korak-br {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #fbbf24;
+    color: #1e1b4b;
+    font-weight: 800;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.korak-br.veliki { width: 70px; height: 70px; font-size: 40px; }
+
+.prijava-link {
+    font-size: 24px;
+    color: #c7d2fe;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 10px 16px;
+    border-radius: 12px;
+    word-break: break-all;
+}
+
+.prijava-velika { display: flex; gap: 50px; justify-content: center; align-items: stretch; margin-top: 30px; }
+
+.prijava-kartica {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 30px;
+    padding: 40px 50px;
+    min-width: 460px;
+    justify-content: center;
+}
+
+.prijava-kartica-naslov { font-size: 40px; font-weight: 700; color: #fff; }
+.wifi-naziv { font-family: 'Russo One', 'Poppins', sans-serif; font-size: 64px; color: #fbbf24; text-align: center; }
+
+#kviz-cekanje:has(.prijava-blok:not(.hidden)) .kviz-naziv-veliki { font-size: 80px; margin-bottom: 36px; }
+
+@media (max-height: 800px) {
+    .prijava-blok { margin-top: 24px; padding: 20px 28px; gap: 28px; }
+    .prijava-qr { width: 190px; height: 190px; }
+    .qr-fig figcaption { font-size: 18px; }
+    .prijava-qr.veliki { width: 300px; height: 300px; }
+    .prijava-naslov { font-size: 30px; }
+    .prijava-korak { font-size: 24px; }
+    .wifi-naziv { font-size: 44px; }
+    #kviz-cekanje:has(.prijava-blok:not(.hidden)) .kviz-naziv-veliki { font-size: 56px; margin-bottom: 20px; }
+}

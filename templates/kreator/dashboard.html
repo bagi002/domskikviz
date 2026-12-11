@@ -153,6 +153,14 @@
             gap: 0.75rem;
         }
 
+        .akcije-zaglavlja { display: flex; gap: 12px; flex-wrap: wrap; }
+        .uvoz-forma { margin: 0; }
+        .uvoz-forma label { cursor: pointer; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.08); color: #e2e8f0; border: 1px solid rgba(255, 255, 255, 0.2); }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+        .obavestenje { margin: 0 0 24px; padding: 14px 20px; border-radius: 12px; font-weight: 600; }
+        .obavestenje.uspeh { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #6ee7b7; }
+        .obavestenje.greska { background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5; }
         .kviz-card-footer .btn {
             flex: 1;
             justify-content: center;
@@ -233,10 +241,20 @@
 
         <div class="section-header">
             <h2>📋 Moji Kvizovi</h2>
-            <a href="{{ url_for('kreiraj_kviz') }}" class="btn btn-primary">
-                <span>➕</span> Kreiraj novi kviz
-            </a>
+            <div class="akcije-zaglavlja">
+                <form action="{{ url_for('uvoz_kviza') }}" method="post" enctype="multipart/form-data" class="uvoz-forma">
+                    <label class="btn btn-secondary" title="Uvezi kviz iz .json fajla izvezenog iz Domskog Kviza">
+                        <span>⬆️</span> Uvezi kviz
+                        <input type="file" name="fajl" accept=".json,application/json" hidden onchange="this.form.submit()">
+                    </label>
+                </form>
+                <a href="{{ url_for('kreiraj_kviz') }}" class="btn btn-primary">
+                    <span>➕</span> Kreiraj novi kviz
+                </a>
+            </div>
         </div>
+        {% if poruka %}<div class="obavestenje uspeh" role="status">✅ {{ poruka }}</div>{% endif %}
+        {% if greska %}<div class="obavestenje greska" role="alert">⚠️ {{ greska }}</div>{% endif %}
 
         {% if kvizovi %}
         <div class="kvizovi-grid">
@@ -264,6 +282,9 @@
                 <div class="kviz-card-footer">
                     <a href="{{ url_for('voditelj', kviz_id=kviz.id) }}" class="btn btn-success">
                         🎯 Upravljaj
+                    </a>
+                    <a href="{{ url_for('izvoz_kviza', kviz_id=kviz.id) }}" class="btn btn-secondary" title="Preuzmi kviz kao .json fajl (za prenos ili rezervnu kopiju)">
+                        ⬇️ Izvezi
                     </a>
                 </div>
             </div>

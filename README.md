@@ -4,6 +4,12 @@ Flask web aplikacija za kreiranje i organizovanje kviz igara sa podrškom za vi�
 
 Za rad na kodu pogledajte [arhitekturu, protokol, nalaze pregleda i testove](docs/README.md).
 
+## 🎬 Demo video
+
+[![Domski Kviz — demo video](docs/demo/domski-kviz-demo.jpg)](docs/demo/domski-kviz-demo.mp4)
+
+**[▶️ Pogledaj demo video (7:20)](docs/demo/domski-kviz-demo.mp4)**: mreža za kviz bez interneta, prijava ekipa preko QR koda, kreiranje kviza sa tri igre, cela partija Ko Zna Zna i Asocijacija i kratak pregled pravila na kraju.
+
 ## 🎯 Funkcionalnosti
 
 - **3 Uloge Korisnika:**
@@ -57,6 +63,18 @@ venv\Scripts\activate  # Na Windows
 ```bash
 pip install -r requirements.txt
 ```
+
+### Windows: DomskiKviz.exe
+
+Za Windows postoji pokretač u jednom fajlu, bez instaliranja Pythona:
+
+1. Dvoklik na **DomskiKviz.exe**. Pri prvom pokretanju Windows pita za dozvolu (prozor „Kontrola korisničkog naloga”): izaberi **Da**. Program tada u zaštitnom zidu otvara portove 5000–5010, da bi telefoni sa iste Wi-Fi mreže mogli da se povežu.
+2. Otvara se prozor sa **linkom za pristup** (i QR kodom), nazivom Wi-Fi mreže i dugmadima **Kopiraj link**, **Otvori**, **Podaci** i **Zaustavi**. Browser se sam otvara na početnoj stranici.
+3. **Zaustavi** (ili zatvaranje prozora) gasi server. Baza, kvizovi i bodovi su u `%APPDATA%\DomskiKviz` i ostaju za sledeće pokretanje.
+
+Ako pored `DomskiKviz.exe` stoji `.env` fajl, iz njega se čitaju podešavanja (npr. `WIFI_NAZIV`, `WIFI_LOZINKA`).
+
+**Pravljenje exe fajla:** na Windowsu, iz korena projekta, pokreni `windows\build.bat` (potreban je Python 3.10+ sa python.org). Gotov fajl je `dist\DomskiKviz.exe`. Bez Windows računara: na GitHubu pokreni workflow **Actions → Windows exe → Run workflow**, pa preuzmi `DomskiKviz-windows` iz „Artifacts”.
 
 ## ▶️ Pokretanje Aplikacije
 
@@ -127,14 +145,20 @@ Za zaustavljanje aplikacije:
    - **Završi** završava rundu (bodovi ostaju), **Pauza** privremeno zaustavlja kviz (runda i bodovi ostaju, nastavak sa "Pokreni Kviz"), **Reset** trajno briše igrače i bodove.
    - Reload stranice voditelja, monitora ili igrača vraća trenutno stanje runde.
 
+### Izvoz i uvoz kviza
+
+- **⬇️ Izvezi** na kartici kviza preuzima kviz kao `.domski-kviz.json` fajl (pitanja, asocijacije i redosled igara, bez igrača i bodova). Koristi se za rezervnu kopiju ili prenos na drugi računar.
+- **⬆️ Uvezi kviz** na dashboard-u učitava takav fajl kao **novi** kviz prijavljenog voditelja. Fajl se proverava istim pravilima kao pri kreiranju; neispravan fajl se odbija uz poruku.
+
 ### Monitor/Prikaz
 
 - Otvorite link **Monitor** sa panela voditelja (`/monitor?kviz=ID`). Bez oznake, monitor sam pronalazi kviz ako je aktivan samo jedan, a inače nudi izbor.
 - Monitor prikazuje pitanje, odgovore, tablu asocijacija, pravila i bodovnu tabelu, i upozorava kad se veza prekine.
+- Dok se čeka početak igre, monitor prikazuje **QR kod za prijavu** (skenira se kamerom telefona i otvara link za igrače), sam link i **naziv Wi-Fi mreže** na koju treba povezati telefone. Voditelj isti ekran može da prikaže bilo kad dugmetom **📱 QR** (za ekipe koje kasne).
 
 ### Igrač
 
-1. **Prijava (telefon):** otvorite link koji je poslao voditelj (ili "Igrač" na početnoj), unesite ime. Ako je aktivno više kvizova, izaberite kviz. Ime koje već koristi povezan igrač nije dostupno.
+1. **Prijava (telefon):** povežite telefon na Wi-Fi mrežu kviza, skenirajte QR kod sa projektora (ili otvorite link koji je poslao voditelj, odnosno "Igrač" na početnoj) i unesite ime. Jedan telefon može biti jedan igrač ili cela ekipa. Ako je aktivno više kvizova, izaberite kviz. Ime koje već koristi povezan igrač nije dostupno.
 2. **Ko Zna Zna:** pročitajte pitanje; dugme **ODGOVORI!** pojavljuje se na START. Ekran potvrđuje mesto u redu i javlja kad ste na redu.
 3. **Asocijacije:** glasajte za polje, a u fazi pogađanja izaberite kolonu ili KONAČNO i pošaljite odgovor. Ekran prikazuje da li je odgovor tačan, netačan ili zakasneo.
 4. Na vrhu ekrana su vaši poeni i status veze.
@@ -162,6 +186,8 @@ Podešavanja se čitaju iz okruženja ili iz `.env` fajla (primer: [.env.example
 | `CORS_ORIGINS` | Dozvoljeni origin-i za Socket.IO (podrazumevano samo isti origin). |
 | `HOST`, `PORT` | Mrežni interfejs i port (podrazumevano `0.0.0.0:5000`). |
 | `FLASK_DEBUG=1` | Debug režim — samo za razvoj. |
+| `WIFI_NAZIV` | Naziv Wi-Fi mreže koji monitor prikazuje igračima. Bez njega server sam čita mrežu na koju je povezan. |
+| `WIFI_LOZINKA` | Ako je zadata, monitor prikazuje i QR kod za povezivanje na Wi-Fi (lozinka je tada javna za sve u prostoriji). |
 
 Baza se nalazi u `instance/domski_kviz.db`. Stanje runde u toku čuva se u memoriji procesa: posle restarta servera kvizovi počinju kao pauzirani, a bodovi ostaju.
 
@@ -218,7 +244,9 @@ Ne brišite bazu da biste rešili problem — time se trajno gube svi kvizovi.
 
 ## 📱 Mobilni Pristup
 
-Panel voditelja prikazuje link sa IP adresom računara u lokalnoj mreži. Ručno: `http://IP_ADRESA:5000` (IP pronađite sa `hostname -I` na Linuxu ili `ipconfig` na Windowsu).
+Preporuka je poseban ruter za kviz, bez internet veze: računar sa serverom i telefoni igrača povezuju se na njega, pa telefoni mogu da pristupe samo kvizu (nema traženja odgovora na internetu), a kviz radi i tamo gde nema interneta.
+
+Panel voditelja prikazuje link sa IP adresom računara u lokalnoj mreži i naziv Wi-Fi mreže; monitor prikazuje isti link kao QR kod. Ručno: `http://IP_ADRESA:5000` (IP pronađite sa `hostname -I` na Linuxu ili `ipconfig` na Windowsu).
 
 ## 👥 Višestruki Kreatori
 

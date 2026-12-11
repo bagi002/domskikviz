@@ -44,6 +44,8 @@ function pridruziSe(id) {
     socket.emit('join_kviz', { kviz_id: id, uloga: 'monitor' }, (res) => {
         if (!res || !res.ok) return;
         postaviNaziv(res.naziv);
+        popuniPrijavu(res.prijava);
+        prikaziPrijavuNaCekanju(res.aktivan);
         if (!res.aktivan) prikaziKvizCekanje('Kviz je pauziran. Sačekajte nastavak…');
     });
 }
@@ -134,7 +136,7 @@ function prikaziGlavniPrikaz() {
 function prikaziSekciju(id) {
     novaRevizija();
     prikaziGlavniPrikaz();
-    ['ko-zna-zna-prikaz', 'asocijacije-prikaz', 'bodovna-tabela-prikaz', 'pravila-prikaz'].forEach((s) => {
+    ['ko-zna-zna-prikaz', 'asocijacije-prikaz', 'bodovna-tabela-prikaz', 'pravila-prikaz', 'prijava-prikaz'].forEach((s) => {
         $(s).classList.toggle('hidden', s !== id);
     });
 }
@@ -156,6 +158,7 @@ socket.on('kviz_pokrenut', (data) => {
 });
 
 socket.on('kviz_zaustavljen', () => {
+    prikaziPrijavuNaCekanju(false);
     prikaziKvizCekanje('Kviz je pauziran. Sačekajte nastavak…');
 });
 
@@ -167,6 +170,32 @@ socket.on('kviz_restartovan', () => {
 socket.on('igra_zaustavljena', () => {
     trenutnaIgraInfo = null;
     prikaziKvizCekanje('Runda je završena. Čekanje na sledeću igru…');
+});
+
+// ==========================================
+// PRIJAVA: QR kod, link i Wi-Fi mreža
+// ==========================================
+
+function popuniPrijavu(info) {
+    if (!info) return;
+    document.querySelectorAll('[data-prijava="link"]').forEach((e) => { e.textContent = info.link; });
+    document.querySelectorAll('[data-prijava="qr"]').forEach((e) => { e.src = `${info.qr}?t=${Date.now()}`; });
+    document.querySelectorAll('[data-prijava="wifi"]').forEach((e) => { e.textContent = info.wifi || ''; });
+    document.querySelectorAll('[data-prijava="wifi-red"]').forEach((e) => e.classList.toggle('hidden', !info.wifi));
+    document.querySelectorAll('[data-prijava="br-qr"]').forEach((e) => { e.textContent = info.wifi ? '2' : '1'; });
+    document.querySelectorAll('[data-prijava="wifi-qr"], [data-prijava="wifi-qr-fig"]').forEach((e) => {
+        e.classList.toggle('hidden', !info.wifi_qr);
+        if (info.wifi_qr && e.tagName === 'IMG') e.src = info.wifi_qr;
+    });
+}
+
+function prikaziPrijavuNaCekanju(vidljivo) {
+    $('prijava-cekanje').classList.toggle('hidden', !vidljivo);
+}
+
+socket.on('prikazi_prijavu', (data) => {
+    popuniPrijavu(data);
+    prikaziSekciju('prijava-prikaz');
 });
 
 // ==========================================

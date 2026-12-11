@@ -34,3 +34,9 @@ Thumbs.db
 
 # Lokalna konfiguracija
 .env
+
+# Pravljenje Windows exe
+build/
+dist/
+build-venv/
+*.spec

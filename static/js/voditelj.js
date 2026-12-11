@@ -124,6 +124,10 @@ function prikaziBodove() {
     posalji('prikazi_bodove').then((res) => { if (res) prikaziNazad(true); });
 }
 
+function prikaziPrijavu() {
+    posalji('prikazi_prijavu').then((res) => { if (res) prikaziNazad(true); });
+}
+
 function prikaziPravila(tipIgre) {
     posalji('prikazi_pravila', { tip_igre: tipIgre }).then((res) => { if (res) prikaziNazad(true); });
 }

@@ -56,6 +56,24 @@
                     <div class="spinner"></div>
                     <span id="cekanje-tekst">Čekanje da voditelj pokrene igru...</span>
                 </div>
+                <div class="prijava-blok hidden" id="prijava-cekanje" aria-label="Kako se priključiti">
+                    <figure class="qr-fig" data-prijava="wifi-qr-fig">
+                        <img class="prijava-qr" data-prijava="wifi-qr" alt="QR kod za Wi-Fi mrežu">
+                        <figcaption>Wi-Fi mreža</figcaption>
+                    </figure>
+                    <figure class="qr-fig">
+                        <img class="prijava-qr" data-prijava="qr" alt="QR kod za prijavu u kviz">
+                        <figcaption>Prijava u kviz</figcaption>
+                    </figure>
+                    <div class="prijava-koraci">
+                        <div class="prijava-naslov">📱 Uključi se u igru</div>
+                        <div class="prijava-korak" data-prijava="wifi-red"><span class="korak-br">1</span>
+                            <span>Poveži telefon na Wi-Fi <b data-prijava="wifi"></b></span></div>
+                        <div class="prijava-korak"><span class="korak-br" data-prijava="br-qr">2</span>
+                            <span>Skeniraj QR kod kamerom i upiši ime ekipe</span></div>
+                        <code class="prijava-link" data-prijava="link"></code>
+                    </div>
+                </div>
             </div>
         </div>
         
@@ -141,6 +159,25 @@
             </div>
             
             <!-- Pravila prikaz -->
+            <div id="prijava-prikaz" class="game-content hidden">
+                <h1 class="prijava-glavni-naslov">📱 Pridruži se kvizu</h1>
+                <div class="prijava-velika">
+                    <div class="prijava-kartica" data-prijava="wifi-red">
+                        <div class="korak-br veliki">1</div>
+                        <div class="prijava-kartica-naslov">Poveži se na Wi-Fi</div>
+                        <div class="wifi-naziv" data-prijava="wifi"></div>
+                        <img class="prijava-qr" data-prijava="wifi-qr" alt="QR kod za Wi-Fi mrežu">
+                        <div class="qr-opis" data-prijava="wifi-qr">ili skeniraj za povezivanje</div>
+                    </div>
+                    <div class="prijava-kartica">
+                        <div class="korak-br veliki" data-prijava="br-qr">2</div>
+                        <div class="prijava-kartica-naslov">Skeniraj i upiši ime</div>
+                        <img class="prijava-qr veliki" data-prijava="qr" alt="QR kod za prijavu u kviz">
+                        <code class="prijava-link" data-prijava="link"></code>
+                    </div>
+                </div>
+            </div>
+
             <div id="pravila-prikaz" class="game-content hidden">
                 <h1 class="pravila-naslov" id="pravila-naslov">📜 PRAVILA IGRE</h1>
                 <div class="pravila-content" id="pravila-tekst"></div>
